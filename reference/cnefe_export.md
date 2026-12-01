@@ -107,19 +107,19 @@ path <- cnefe_export(2929057, path = tempdir(), cache = FALSE, overwrite = TRUE)
 #> ℹ Converting the archive to .csv.gz (done once)
 #> ✔ Converting the archive to .csv.gz (done once) [45ms]
 #> 
-#> ℹ Reading file1fd8321c6fc6.csv.gz with arrow
-#> ✔ Reading file1fd8321c6fc6.csv.gz with arrow [39ms]
+#> ℹ Reading file1f0d9c5519b.csv.gz with arrow
+#> ✔ Reading file1f0d9c5519b.csv.gz with arrow [39ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 #> ℹ Writing cnefe_2022_2929057.parquet
 #> ✔ Writing cnefe_2022_2929057.parquet [21ms]
 #> 
-#> ✔ Wrote 9354 records to /tmp/RtmpACjUD8/cnefe_2022_2929057.parquet (0.3 MB).
+#> ✔ Wrote 9354 records to /tmp/RtmpdU51ql/cnefe_2022_2929057.parquet (0.3 MB).
 
 # Read it back without touching the network
 cnefe <- read_cnefe(file = path)
 #> ℹ Reading cnefe_2022_2929057.parquet as Parquet
-#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [17ms]
+#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [18ms]
 #> 
 #> ✔ Read 9354 records from cnefe_2022_2929057.parquet
 # }

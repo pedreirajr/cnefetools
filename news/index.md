@@ -2,6 +2,8 @@
 
 ## cnefetools 0.4.0
 
+CRAN release: 2026-12-01
+
 ### Breaking changes
 
 - The new `scope` argument (and `p_target` in
