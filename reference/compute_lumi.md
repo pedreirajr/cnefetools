@@ -336,17 +336,17 @@ lumi <- compute_lumi(code_muni = 2929057, cache = FALSE)
 #> ℹ Step 1/3: Building the H3 grid and ensuring the CNEFE data...
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [51ms]
+#> ✔ Converting the archive to .csv.gz (done once) [44ms]
 #> 
 #> ℹ Step 1/3: Building the H3 grid and ensuring the CNEFE data...
 
 #> ✔ Step 1/3 (Grid and CNEFE data ready) [4.7s]
 #> 
 #> ℹ Step 2/3: Counting addresses per H3 cell...
-#> ✔ Step 2/3 (Addresses counted) [181ms]
+#> ✔ Step 2/3 (Addresses counted) [165ms]
 #> 
 #> ℹ Step 3/3: Computing LUMI on the grid...
-#> ✔ Step 3/3 (Land use mix indices computed) [112ms]
+#> ✔ Step 3/3 (Land use mix indices computed) [108ms]
 #> 
 
 # Several municipalities in one call: one grid over their union and one P for
@@ -361,7 +361,7 @@ lumi_region <- compute_lumi(code_muni = c(2927408, 2919207), cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [7.4s]
+#> ✔ Converting the archive to .csv.gz (done once) [7.6s]
 #> 
 #> ℹ Step 1/3: Building the H3 grid and ensuring the CNEFE data...
 
@@ -370,7 +370,7 @@ lumi_region <- compute_lumi(code_muni = c(2927408, 2919207), cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [516ms]
+#> ✔ Converting the archive to .csv.gz (done once) [504ms]
 #> 
 #> ℹ Step 1/3: Building the H3 grid and ensuring the CNEFE data...
 
@@ -380,7 +380,7 @@ lumi_region <- compute_lumi(code_muni = c(2927408, 2919207), cache = FALSE)
 #> ✔ Step 2/3 (Addresses counted) [2.4s]
 #> 
 #> ℹ Step 3/3: Computing LUMI on the grid...
-#> ✔ Step 3/3 (Land use mix indices computed) [138ms]
+#> ✔ Step 3/3 (Land use mix indices computed) [117ms]
 #> 
 
 # Compute land-use mix indices on user-provided polygons (neighborhoods of Lauro de Freitas-BA)
@@ -401,14 +401,14 @@ lumi_poly <- compute_lumi(
 #> ℹ Step 1/3: Ensuring data and preparing polygon...
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [535ms]
+#> ✔ Converting the archive to .csv.gz (done once) [545ms]
 #> 
 #> ℹ Step 1/3: Ensuring data and preparing polygon...
 
-#> ✔ Step 1/3 (Data and polygon ready) [1.6s]
+#> ✔ Step 1/3 (Data and polygon ready) [1.7s]
 #> 
 #> ℹ Step 2/3: Counting addresses per polygon...
-#> ✔ Step 2/3 (Addresses counted) [1.1s]
+#> ✔ Step 2/3 (Addresses counted) [1s]
 #> 
 #> ℹ Step 3/3: Computing land use mix indices...
 #> Warning: Polygon coverage: "99.7%" of the CNEFE points of the municipalities in
@@ -424,7 +424,7 @@ lumi_poly <- compute_lumi(
 #>   points included. On the other hand, `scope = "geom"` computes P from the
 #>   addresses inside the polygons only, and also adds to the polygons the
 #>   addresses of neighboring municipalities that fall inside them.
-#> ✔ Step 3/3 (Land use mix indices computed) [77ms]
+#> ✔ Step 3/3 (Land use mix indices computed) [71ms]
 #> 
 
 # With scope = "geom", the municipalities the polygons intersect are read, and
@@ -453,7 +453,7 @@ lumi_poly_geom <- compute_lumi(polygon = nei_ldf, scope = "geom", cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [504ms]
+#> ✔ Converting the archive to .csv.gz (done once) [516ms]
 #> 
 #> ℹ Step 1/3: Ensuring data and preparing polygon...
 
@@ -462,7 +462,7 @@ lumi_poly_geom <- compute_lumi(polygon = nei_ldf, scope = "geom", cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [7.4s]
+#> ✔ Converting the archive to .csv.gz (done once) [7.9s]
 #> 
 #> ℹ Step 1/3: Ensuring data and preparing polygon...
 
@@ -471,20 +471,20 @@ lumi_poly_geom <- compute_lumi(polygon = nei_ldf, scope = "geom", cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2930709_SIMOES_FILHO.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [284ms]
+#> ✔ Converting the archive to .csv.gz (done once) [281ms]
 #> 
 #> ℹ Step 1/3: Ensuring data and preparing polygon...
 
-#> ✔ Step 1/3 (Data and polygon ready) [14.2s]
+#> ✔ Step 1/3 (Data and polygon ready) [15.1s]
 #> 
 #> ℹ Step 2/3: Counting addresses per polygon...
-#> ✔ Step 2/3 (Addresses counted) [4.6s]
+#> ✔ Step 2/3 (Addresses counted) [4.5s]
 #> 
 #> ℹ Step 3/3: Computing land use mix indices...
 #> Warning: Overlapping polygons: 91 of the 107054 CNEFE points inside the polygons
 #> (0.085%) fall in more than one polygon, so each enters the indices of every
 #> polygon that contains it.
-#> ✔ Step 3/3 (Land use mix indices computed) [43ms]
+#> ✔ Step 3/3 (Land use mix indices computed) [42ms]
 #> 
 
 # BGBI against a target residential share of 70% instead of the observed one
@@ -494,17 +494,17 @@ lumi_target <- compute_lumi(code_muni = 2919207, p_target = 0.7, cache = FALSE)
 #> ℹ Step 1/3: Building the H3 grid and ensuring the CNEFE data...
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [512ms]
+#> ✔ Converting the archive to .csv.gz (done once) [505ms]
 #> 
 #> ℹ Step 1/3: Building the H3 grid and ensuring the CNEFE data...
 
-#> ✔ Step 1/3 (Grid and CNEFE data ready) [2.5s]
+#> ✔ Step 1/3 (Grid and CNEFE data ready) [2.9s]
 #> 
 #> ℹ Step 2/3: Counting addresses per H3 cell...
-#> ✔ Step 2/3 (Addresses counted) [585ms]
+#> ✔ Step 2/3 (Addresses counted) [555ms]
 #> 
 #> ℹ Step 3/3: Computing LUMI on the grid...
-#> ✔ Step 3/3 (Land use mix indices computed) [61ms]
+#> ✔ Step 3/3 (Land use mix indices computed) [50ms]
 #> 
 # }
 ```
