@@ -438,6 +438,9 @@ and binding the results doesn’t give the same answer, because such a
 cell would come back from both calls, each holding only its own side.
 `read_cnefe()` takes a vector too, and returns the records of every
 municipality in one table.
+Before reading, every function says how much it will download and how
+many addresses it will process, and warns when a call is large enough to
+take a lot of time or memory.
 
 ``` r
 # Salvador and Lauro de Freitas in a single grid
