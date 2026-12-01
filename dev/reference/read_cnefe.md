@@ -1,7 +1,7 @@
-# Read CNEFE data for a given municipality
+# Read CNEFE data for one or more municipalities
 
-Downloads and reads the CNEFE CSV file for a given IBGE municipality
-code, using the official IBGE FTP structure. The function relies on an
+Downloads and reads the CNEFE CSV file for one or more IBGE municipality
+codes, using the official IBGE FTP structure. The function relies on an
 internal index linking municipality codes to the corresponding ZIP URLs.
 Data are returned either as an Arrow
 [Table](https://arrow.apache.org/docs/r/reference/Table-class.html)
@@ -27,8 +27,9 @@ read_cnefe(
 
 - code_muni:
 
-  Integer. Seven-digit IBGE municipality code. Omit it when reading a
-  local file through `file`.
+  Integer. One or more seven-digit IBGE municipality codes. Repeated
+  codes are read only once. Omit it when reading a local file through
+  `file`.
 
 - year:
 
@@ -77,7 +78,7 @@ read_cnefe(
 
 If `output = "arrow"`, an
 [arrow::Table](https://arrow.apache.org/docs/r/reference/Table-class.html)
-containing all CNEFE records for the given municipality.
+containing all CNEFE records for the given municipalities.
 
 If `output = "sf"`, an
 [sf](https://r-spatial.github.io/sf/reference/st_as_sf.html) object with
@@ -94,9 +95,16 @@ object using the `LONGITUDE` and `LATITUDE` columns, with CRS EPSG:4674
 (SIRGAS 2000), keeping these columns in the final object
 (`remove = FALSE`).
 
+When `code_muni` has several codes, each municipality is read on its own
+and the results are stacked into one table, in the order the codes were
+given. The `COD_MUNICIPIO` column tells the municipalities apart. A
+column that comes out with different types in different municipalities
+(for example, one left empty in a small municipality) is converted to a
+type that fits all of them before stacking.
+
 ## Caching
 
-When `cache = TRUE` (the default), the municipality is downloaded once
+When `cache = TRUE` (the default), each municipality is downloaded once
 and kept as a gzipped CSV, so later calls, in this session or any other,
 reuse it instead of downloading again. The cache folder is `cache_dir`
 when given, otherwise the `CNEFETOOLS_CACHE_DIR` environment variable
@@ -104,7 +112,7 @@ when set, otherwise
 [`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html) with
 `which = "cache"`.
 
-When `cache = FALSE`, the file is stored in a temporary location and
+When `cache = FALSE`, the files are stored in a temporary location and
 removed when the function exits.
 
 The cache is meant to be cleared (see
@@ -129,10 +137,10 @@ cnefe <- read_cnefe(code_muni = 2929057, cache = FALSE)
 #> ℹ Processing municipality code 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [39ms]
+#> ✔ Converting the archive to .csv.gz (done once) [47ms]
 #> 
-#> ℹ Reading file1eb22a219406.csv.gz with arrow
-#> ✔ Reading file1eb22a219406.csv.gz with arrow [18ms]
+#> ℹ Reading file1f7e1230b403.csv.gz with arrow
+#> ✔ Reading file1f7e1230b403.csv.gz with arrow [23ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 
@@ -142,19 +150,19 @@ path <- cnefe_export(2929057, path = tempdir(), cache = FALSE, overwrite = TRUE)
 #> ℹ Processing municipality code 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [39ms]
+#> ✔ Converting the archive to .csv.gz (done once) [45ms]
 #> 
-#> ℹ Reading file1eb25698d34d.csv.gz with arrow
-#> ✔ Reading file1eb25698d34d.csv.gz with arrow [18ms]
+#> ℹ Reading file1f7e7ffae367.csv.gz with arrow
+#> ✔ Reading file1f7e7ffae367.csv.gz with arrow [22ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 #> ℹ Writing cnefe_2022_2929057.parquet
-#> ✔ Writing cnefe_2022_2929057.parquet [16ms]
+#> ✔ Writing cnefe_2022_2929057.parquet [20ms]
 #> 
-#> ✔ Wrote 9354 records to /tmp/RtmpsaIjE9/cnefe_2022_2929057.parquet (0.3 MB).
+#> ✔ Wrote 9354 records to /tmp/Rtmpd8yzWP/cnefe_2022_2929057.parquet (0.3 MB).
 cnefe_local <- read_cnefe(file = path)
 #> ℹ Reading cnefe_2022_2929057.parquet as Parquet
-#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [10ms]
+#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [12ms]
 #> 
 #> ✔ Read 9354 records from cnefe_2022_2929057.parquet
 
@@ -163,15 +171,36 @@ cnefe_sf <- read_cnefe(code_muni = 2929057, output = "sf", cache = FALSE)
 #> ℹ Processing municipality code 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [38ms]
+#> ✔ Converting the archive to .csv.gz (done once) [44ms]
 #> 
-#> ℹ Reading file1eb23e00fc87.csv.gz with arrow
-#> ✔ Reading file1eb23e00fc87.csv.gz with arrow [16ms]
+#> ℹ Reading file1f7e5f591596.csv.gz with arrow
+#> ✔ Reading file1f7e5f591596.csv.gz with arrow [21ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 #> ℹ Converting to sf object
-#> ✔ Converting to sf object [16ms]
+#> ✔ Converting to sf object [19ms]
 #> 
 #> ✔ Created <sf> object with 9354 points (CRS: EPSG:4674)
+
+# Read two municipalities into one table
+cnefe_two <- read_cnefe(code_muni = c(2929057, 2919207), cache = FALSE)
+#> ℹ Processing municipality codes 2929057 and 2919207
+#> ℹ Municipality 1 of 2: 2929057
+#> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
+#> ℹ Converting the archive to .csv.gz (done once)
+#> ✔ Converting the archive to .csv.gz (done once) [46ms]
+#> 
+#> ℹ Municipality 2 of 2: 2919207
+#> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
+#> ℹ Converting the archive to .csv.gz (done once)
+#> ✔ Converting the archive to .csv.gz (done once) [514ms]
+#> 
+#> ℹ Reading file1f7e6e1ab53e.csv.gz with arrow
+#> ✔ Reading file1f7e6e1ab53e.csv.gz with arrow [23ms]
+#> 
+#> ℹ Reading file1f7e352f8c4a.csv.gz with arrow
+#> ✔ Reading file1f7e352f8c4a.csv.gz with arrow [81ms]
+#> 
+#> ✔ Read 120739 records from CNEFE
 # }
 ```

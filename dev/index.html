@@ -104,7 +104,7 @@
 <tbody>
 <tr>
 <td><code><a href="reference/read_cnefe.html">read_cnefe()</a></code></td>
-<td>Downloads and reads CNEFE data for a municipality, or reads a local file with <code>file = ...</code>, and returns an Arrow table or <code>sf</code> object</td>
+<td>Downloads and reads CNEFE data for one or more municipalities, or reads a local file with <code>file = ...</code>, and returns an Arrow table or <code>sf</code> object</td>
 </tr>
 <tr>
 <td><code><a href="reference/cnefe_counts.html">cnefe_counts()</a></code></td>
@@ -146,7 +146,7 @@
 <div class="section level2">
 <h2 id="reading-cnefe-data">Reading CNEFE data<a class="anchor" aria-label="anchor" href="#reading-cnefe-data"></a>
 </h2>
-<p><code><a href="reference/read_cnefe.html">read_cnefe()</a></code> downloads and reads the CNEFE CSV for a municipality, returning an Arrow table by default:</p>
+<p><code><a href="reference/read_cnefe.html">read_cnefe()</a></code> downloads and reads the CNEFE CSV for one or more municipalities, returning an Arrow table by default:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pedreirajr/cnefetools" class="external-link">cnefetools</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -190,7 +190,7 @@
 <span><span class="va">temples_ssa</span> <span class="op">&lt;-</span> <span class="va">tab_ssa_sf</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">COD_ESPECIE</span> <span class="op">==</span> <span class="fl">8</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Ploting religious establishments points for Salvador</span></span>
+<span><span class="co"># Plotting religious establishments points for Salvador</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">temples_ssa</span>, size <span class="op">=</span> <span class="fl">0.3</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -277,7 +277,7 @@
 <a class="anchor" aria-label="anchor" href="#land-use-mix-indices-with-compute_lumi"></a>
 </h2>
 <p><code><a href="reference/compute_lumi.html">compute_lumi()</a></code> computes land-use mix indicators on spatial units for any municipality covered by the 2022 CNEFE dataset (<a href="https://www.sciencedirect.com/science/article/pii/S026483772600219X?via%3Dihub" class="external-link">Pedreira Junior et al., 2026</a>). Available indicators include the Entropy Index (<code>ei</code>), the Herfindahl-Hirschman Index (<code>hhi</code>), the Balance Index (<code>bal</code>), the Index of Concentration at Extremes (<code>ice</code>), an adapted HHI (<code>hhi_adp</code>), and the Bidirectional Global-centered Balance Index (<code>bgbi</code>).</p>
-<p>All of them rest on a binary split: an address counts as residential when it’s a private household (<code>COD_ESPECIE == 1</code>) and as non-residential otherwise, and buildings under construction (type 7) are left out. So the indices measure the balance between housing and all other uses, not how diverse those other uses are. The residential share itself is returned as <code>p_res</code>, and if you need the individual non-residential types, <code><a href="reference/cnefe_counts.html">cnefe_counts()</a></code> keeps all eight.</p>
+<p>All of them rest on a binary split: an address counts as residential when it’s a private household (<code>COD_ESPECIE == 1</code>) and as non-residential otherwise, and addresses under construction or renovation (type 7) are left out. So the indices measure the balance between housing and all other uses, not how diverse those other uses are. The residential share itself is returned as <code>p_res</code>, and if you need the individual non-residential types, <code><a href="reference/cnefe_counts.html">cnefe_counts()</a></code> keeps all eight.</p>
 <p>Below is an example for Fortaleza at H3 resolution 8:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pedreirajr/cnefetools" class="external-link">cnefetools</a></span><span class="op">)</span></span>
@@ -415,7 +415,7 @@
 <div class="section level2">
 <h2 id="working-with-several-municipalities">Working with several municipalities<a class="anchor" aria-label="anchor" href="#working-with-several-municipalities"></a>
 </h2>
-<p><code><a href="reference/cnefe_counts.html">cnefe_counts()</a></code>, <code><a href="reference/compute_lumi.html">compute_lumi()</a></code>, <code><a href="reference/tracts_to_h3.html">tracts_to_h3()</a></code> and <code><a href="reference/tracts_to_polygon.html">tracts_to_polygon()</a></code> accept a vector of IBGE codes in <code>code_muni</code>. The addresses (and census tracts) of all of them are read as one table, the H3 grid is built over the union of their boundaries, and each cell or polygon appears once in the result, so a cell on a shared border holds the addresses of both sides. Calling a function once per municipality and binding the results doesn’t give the same answer, because such a cell would come back from both calls, each holding only its own side.</p>
+<p><code><a href="reference/cnefe_counts.html">cnefe_counts()</a></code>, <code><a href="reference/compute_lumi.html">compute_lumi()</a></code>, <code><a href="reference/tracts_to_h3.html">tracts_to_h3()</a></code> and <code><a href="reference/tracts_to_polygon.html">tracts_to_polygon()</a></code> accept a vector of IBGE codes in <code>code_muni</code>. The addresses (and census tracts) of all of them are read as one table, the H3 grid is built over the union of their boundaries, and each cell or polygon appears once in the result, so a cell on a shared border holds the addresses of both sides. Calling a function once per municipality and binding the results doesn’t give the same answer, because such a cell would come back from both calls, each holding only its own side. <code><a href="reference/read_cnefe.html">read_cnefe()</a></code> takes a vector too, and returns the records of every municipality in one table.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Salvador and Lauro de Freitas in a single grid</span></span>
 <span><span class="va">hex_region</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cnefe_counts.html">cnefe_counts</a></span><span class="op">(</span>code_muni <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2927408</span>, <span class="fl">2919207</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -434,7 +434,7 @@
 <div class="section level2">
 <h2 id="duckdb-powered-spatial-operations">DuckDB-powered spatial operations<a class="anchor" aria-label="anchor" href="#duckdb-powered-spatial-operations"></a>
 </h2>
-<p>Under the hood, <strong>{cnefetools}</strong> uses <a href="https://duckdb.org/" class="external-link">DuckDB</a> as its default backend. DuckDB reads the cached gzipped CSV directly, decompressing it natively, and aggregates as it scans, so the full address table never has to sit in memory. Its advantage over pure R grows with the size of the municipality. On São Paulo, the largest in the country, <code><a href="reference/cnefe_counts.html">cnefe_counts()</a></code> runs more than 15 times faster and its peak memory is more than 12 times smaller.</p>
+<p>Under the hood, <strong>{cnefetools}</strong> uses <a href="https://duckdb.org/" class="external-link">DuckDB</a> as its default backend. DuckDB reads the cached gzipped CSV directly, decompressing it natively, and aggregates as it scans, so the full address table never has to sit in memory. Its advantage over pure R grows with the size of the municipality. On São Paulo, the largest in the country, <code><a href="reference/cnefe_counts.html">cnefe_counts()</a></code> runs more than 20 times faster and its peak memory is more than 12 times smaller.</p>
 <p>Two DuckDB extensions do the spatial work:</p>
 <ul>
 <li>

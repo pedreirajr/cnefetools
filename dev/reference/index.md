@@ -19,7 +19,7 @@
 - [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md)
   : Compute land-use mix indicators on a spatial grid
 - [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md)
-  : Read CNEFE data for a given municipality
+  : Read CNEFE data for one or more municipalities
 - [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_h3.md)
   : Convert census tract aggregates to an H3 grid using CNEFE points
 - [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_polygon.md)

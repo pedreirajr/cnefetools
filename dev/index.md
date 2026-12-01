@@ -41,7 +41,7 @@ remotes::install_github("pedreirajr/cnefetools")
 
 | Function | Description |
 |----|----|
-| [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md) | Downloads and reads CNEFE data for a municipality, or reads a local file with `file = ...`, and returns an Arrow table or `sf` object |
+| [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md) | Downloads and reads CNEFE data for one or more municipalities, or reads a local file with `file = ...`, and returns an Arrow table or `sf` object |
 | [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md) | Aggregates address counts to H3 hexagons or user-provided polygons, for one or more municipalities |
 | [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md) | Computes land-use mix indices on H3 hexagons or user-provided polygons, for one or more municipalities |
 | [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_h3.md) | Dasymetric interpolation of census tract variables to an H3 grid via CNEFE dwelling points, for one or more municipalities |
@@ -54,8 +54,8 @@ remotes::install_github("pedreirajr/cnefetools")
 ## Reading CNEFE data
 
 [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md)
-downloads and reads the CNEFE CSV for a municipality, returning an Arrow
-table by default:
+downloads and reads the CNEFE CSV for one or more municipalities,
+returning an Arrow table by default:
 
 ``` r
 
@@ -107,7 +107,7 @@ tab_ssa_sf <- read_cnefe(
 temples_ssa <- tab_ssa_sf |>
   filter(COD_ESPECIE == 8)
 
-# Ploting religious establishments points for Salvador
+# Plotting religious establishments points for Salvador
 ggplot() +
   geom_sf(data = temples_ssa, size = 0.3, alpha = 0.6) +
   coord_sf() +
@@ -254,11 +254,11 @@ the Bidirectional Global-centered Balance Index (`bgbi`).
 
 All of them rest on a binary split: an address counts as residential
 when it’s a private household (`COD_ESPECIE == 1`) and as
-non-residential otherwise, and buildings under construction (type 7) are
-left out. So the indices measure the balance between housing and all
-other uses, not how diverse those other uses are. The residential share
-itself is returned as `p_res`, and if you need the individual
-non-residential types,
+non-residential otherwise, and addresses under construction or
+renovation (type 7) are left out. So the indices measure the balance
+between housing and all other uses, not how diverse those other uses
+are. The residential share itself is returned as `p_res`, and if you
+need the individual non-residential types,
 [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
 keeps all eight.
 
@@ -468,6 +468,9 @@ the result, so a cell on a shared border holds the addresses of both
 sides. Calling a function once per municipality and binding the results
 doesn’t give the same answer, because such a cell would come back from
 both calls, each holding only its own side.
+[`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md)
+takes a vector too, and returns the records of every municipality in one
+table.
 
 ``` r
 
@@ -522,7 +525,7 @@ address table never has to sit in memory. Its advantage over pure R
 grows with the size of the municipality. On São Paulo, the largest in
 the country,
 [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
-runs more than 15 times faster and its peak memory is more than 12 times
+runs more than 20 times faster and its peak memory is more than 12 times
 smaller.
 
 Two DuckDB extensions do the spatial work:

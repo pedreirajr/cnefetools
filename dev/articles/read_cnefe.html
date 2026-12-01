@@ -87,8 +87,8 @@ municipalities. Each record carries the address type
 (<code>COD_ESPECIE</code>), geographic coordinates, and a free-text
 description of the establishment (<code>DSC_ESTABELECIMENTO</code>) for
 non-residential addresses.</p>
-<p><code><a href="../reference/read_cnefe.html">read_cnefe()</a></code> downloads and reads CNEFE data for any
-municipality, returning either an Arrow table (default) or an
+<p><code><a href="../reference/read_cnefe.html">read_cnefe()</a></code> downloads and reads CNEFE data for one or
+more municipalities, returning either an Arrow table (default) or an
 <code>sf</code> spatial object of point data. This article walks through
 a practical example: filtering health facilities and finding those that
 contain the term “hospital” in the <code>DSC_ESTABELECIMENTO</code>
@@ -99,9 +99,9 @@ column.</p>
 <p>You can download CNEFE data for any Brazilian municipality with just
 a single line of code. By setting <code>output = "sf"</code>, the result
 is returned as a spatial <code>sf</code> object, ready for mapping and
-spatial analysis. To avoid downloading the same file in all sections,
-you can cache the municipality of interest by setting the
-<code>cache</code> parameter to <code>TRUE</code>.</p>
+spatial analysis. The file is cached by default
+(<code>cache = TRUE</code>), so the later sections reuse it instead of
+downloading it again.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pedreirajr/cnefetools" class="external-link">cnefetools</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -112,11 +112,17 @@ you can cache the municipality of interest by setting the
 <p>Be careful, however, when plotting the full dataset, since large
 municipalities may contain millions of points (Salvador has over 1.3
 million records).</p>
+<p><code>code_muni</code> also takes several codes. The records of every
+municipality come back in one table, and the <code>COD_MUNICIPIO</code>
+column tells them apart:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Salvador and Lauro de Freitas in one sf object</span></span>
+<span><span class="va">region_cnefe</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_cnefe.html">read_cnefe</a></span><span class="op">(</span>code_muni <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2927408</span>, <span class="fl">2919207</span><span class="op">)</span>, output <span class="op">=</span> <span class="st">"sf"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="exploring-available-columns">Exploring available columns<a class="anchor" aria-label="anchor" href="#exploring-available-columns"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ssa_cnefe</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "COD_UNICO_ENDERECO"             "COD_UF"                        </span></span>
 <span><span class="co">#&gt;  [3] "COD_MUNICIPIO"                  "COD_DISTRITO"                  </span></span>
@@ -141,8 +147,8 @@ million records).</p>
 <li>
 <strong><code>COD_ESPECIE</code></strong> — address type (1 =
 private household, 2 = collective household, 3 = agricultural, 4 =
-educational, 5 = health, 6 = other, 7 = under construction, 8 =
-religious).</li>
+educational, 5 = health, 6 = other, 7 = under construction or
+renovation, 8 = religious).</li>
 <li>
 <strong><code>DSC_ESTABELECIMENTO</code></strong> — free-text
 name/description of the establishment (only filled for non-residential
@@ -158,7 +164,7 @@ methodology of the CNEFE collection, you should also consult the PDF
 methodological document (also in Portuguese) with the
 <code><a href="../reference/cnefe_doc.html">cnefe_doc()</a></code> function. Currently, only the CNEFE from the
 2022 Census is available in the package.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Opens the bundled Excel data dictionary:</span></span>
 <span><span class="fu"><a href="../reference/cnefe_dictionary.html">cnefe_dictionary</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span>
 <span></span>
@@ -170,7 +176,7 @@ methodological document (also in Portuguese) with the
 </h2>
 <p>We can keep only health establishments
 (<code>COD_ESPECIE == 5</code>):</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ssa_health</span> <span class="op">&lt;-</span> <span class="va">ssa_cnefe</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">COD_ESPECIE</span> <span class="op">==</span> <span class="fl">5</span><span class="op">)</span></span>
 <span></span>
@@ -182,7 +188,7 @@ methodological document (also in Portuguese) with the
 </h2>
 <p>We can use <code><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl()</a></code> within <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code>
 to find records containing specific terms:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ssa_hospitals</span> <span class="op">&lt;-</span> <span class="va">ssa_health</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"hospital"</span>, <span class="va">DSC_ESTABELECIMENTO</span>, ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -296,9 +302,9 @@ to find records containing specific terms:</p>
 <div class="section level2">
 <h2 id="mapping-the-results">Mapping the results<a class="anchor" aria-label="anchor" href="#mapping-the-results"></a>
 </h2>
-<p>Since we already have an <code>sf</code> object, we can visualise the
+<p>Since we already have an <code>sf</code> object, we can visualize the
 locations directly with <code>mapview</code>:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-spatial/mapview" class="external-link">mapview</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://r-spatial.github.io/mapview/reference/mapView.html" class="external-link">mapview</a></span><span class="op">(</span><span class="va">ssa_hospitals</span>, layer.name <span class="op">=</span> <span class="st">"Health facilities with 'hospital' term in their description column in Salvador"</span><span class="op">)</span></span></code></pre></div>
@@ -313,7 +319,7 @@ of an <code>sf</code> object. Arrow tables are more memory-efficient and
 faster for large municipalities, which makes them a better choice when
 you need to filter or transform the data before converting to a spatial
 format:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ssa_arrow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_cnefe.html">read_cnefe</a></span><span class="op">(</span>code_muni <span class="op">=</span> <span class="fl">2927408</span>, cache <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">ssa_arrow</span><span class="op">)</span></span>
@@ -321,7 +327,7 @@ format:</p>
 <p>With Arrow, you can filter the data before loading it into memory
 with <code><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect()</a></code>, and then convert only the subset you need
 to <code>sf</code>:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ssa_hospitals_arrow</span> <span class="op">&lt;-</span> <span class="va">ssa_arrow</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">COD_ESPECIE</span> <span class="op">==</span> <span class="fl">5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"hospital"</span>, <span class="va">DSC_ESTABELECIMENTO</span>, ignore.case <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
