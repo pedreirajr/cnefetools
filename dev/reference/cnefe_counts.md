@@ -203,6 +203,18 @@ across municipalities. Compute them from the summed counts, or use
 [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md)
 with a vector of codes.
 
+### Large requests
+
+Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table.
+With `verbose = TRUE`, it reports how much will be downloaded and how
+many addresses will be processed. A warning of class
+`cnefetools_large_request`, shown even with `verbose = FALSE`, flags a
+call that processes more than 20 million addresses (3 million under
+`backend = "r"`, which holds them in memory), or that downloads more
+than 1 GB. The call still runs. To silence the warning, wrap the call in
+`suppressWarnings(classes = "cnefetools_large_request")`.
+
 ### Border cells at the edge of the region
 
 Under the default `scope = "muni"`, only the addresses of the
@@ -256,27 +268,31 @@ for land-use mix indices on the same spatial units.
 # \donttest{
 # Count addresses per H3 hexagon (resolution 9)
 hex_counts <- cnefe_counts(code_muni = 2929057, cache = FALSE)
+#> ℹ 1 municipality: less than 1 MB to download and about 9,354 addresses to
+#>   process.
 #> ℹ Step 1/3: Building full H3 grid over the municipal boundaries...
-#> ✔ Step 1/3 (H3 grid built) [4.7s]
+#> ✔ Step 1/3 (H3 grid built) [5.9s]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [46ms]
+#> ✔ Converting the archive to .csv.gz (done once) [39ms]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 
-#> ✔ Step 2/3 (CNEFE data ready) [1.3s]
+#> ✔ Step 2/3 (CNEFE data ready) [1.2s]
 #> 
 #> ℹ Step 3/3: Counting address species per hexagon...
-#> ✔ Step 3/3 (Addresses counted) [359ms]
+#> ✔ Step 3/3 (Addresses counted) [377ms]
 #> 
 
 # Several municipalities in one call: one grid over their union, with no cell
 # repeated along the shared border (Salvador and its neighbor Lauro de Freitas)
 region_counts <- cnefe_counts(code_muni = c(2927408, 2919207), cache = FALSE)
+#> ℹ 2 municipalities: 55 MB to download and about 1.5 million addresses to
+#>   process.
 #> ℹ Step 1/3: Building full H3 grid over the municipal boundaries...
-#> ✔ Step 1/3 (H3 grid built) [2.1s]
+#> ✔ Step 1/3 (H3 grid built) [2.6s]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 #> ℹ Municipality 1 of 2: 2927408
@@ -284,7 +300,7 @@ region_counts <- cnefe_counts(code_muni = c(2927408, 2919207), cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [7.8s]
+#> ✔ Converting the archive to .csv.gz (done once) [6.7s]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 
@@ -293,25 +309,28 @@ region_counts <- cnefe_counts(code_muni = c(2927408, 2919207), cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [498ms]
+#> ✔ Converting the archive to .csv.gz (done once) [426ms]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 
-#> ✔ Step 2/3 (CNEFE data ready) [12.8s]
+#> ✔ Step 2/3 (CNEFE data ready) [12.7s]
 #> 
 #> ℹ Step 3/3: Counting address species per hexagon...
-#> ✔ Step 3/3 (Addresses counted) [2.5s]
+#> ✔ Step 3/3 (Addresses counted) [2.1s]
 #> 
 
 # The grid of Lauro de Freitas, with the cells along its border completed by
 # the addresses of the neighboring municipalities
 ldf_full <- cnefe_counts(code_muni = 2919207, scope = "geom", cache = FALSE)
+#> ℹ 1 municipality: 3 MB to download and about 111,385 addresses to process.
+#>   Neighboring municipalities that the grid reaches are read as well and aren't
+#>   counted here.
 #> ℹ Step 1/3: Building full H3 grid over the municipal boundaries...
 #> ℹ The H3 grid also reaches 3 municipalities outside `code_muni`, read to
 #>   complete the cells along the border:
 #>   Camaçari (2905701), Salvador (2927408), Simões Filho (2930709)
 #> ℹ Use `scope = "muni"` to read only the municipalities in `code_muni`.
-#> ✔ Step 1/3 (H3 grid built) [1.5s]
+#> ✔ Step 1/3 (H3 grid built) [2.8s]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 #> ℹ Municipality 1 of 4: 2919207
@@ -319,7 +338,7 @@ ldf_full <- cnefe_counts(code_muni = 2919207, scope = "geom", cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [518ms]
+#> ✔ Converting the archive to .csv.gz (done once) [442ms]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 
@@ -328,7 +347,7 @@ ldf_full <- cnefe_counts(code_muni = 2919207, scope = "geom", cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2905701_CAMACARI.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [1.1s]
+#> ✔ Converting the archive to .csv.gz (done once) [928ms]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 
@@ -337,7 +356,7 @@ ldf_full <- cnefe_counts(code_muni = 2919207, scope = "geom", cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [7.8s]
+#> ✔ Converting the archive to .csv.gz (done once) [6.7s]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 
@@ -346,14 +365,14 @@ ldf_full <- cnefe_counts(code_muni = 2919207, scope = "geom", cache = FALSE)
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2930709_SIMOES_FILHO.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [281ms]
+#> ✔ Converting the archive to .csv.gz (done once) [241ms]
 #> 
 #> ℹ Step 2/3: Ensuring the CNEFE data file...
 
-#> ✔ Step 2/3 (CNEFE data ready) [15s]
+#> ✔ Step 2/3 (CNEFE data ready) [14.5s]
 #> 
 #> ℹ Step 3/3: Counting address species per hexagon...
-#> ✔ Step 3/3 (Addresses counted) [3.5s]
+#> ✔ Step 3/3 (Addresses counted) [2.9s]
 #> 
 
 # Count addresses per user-provided polygon (neighborhoods of Lauro de Freitas-BA)
@@ -365,7 +384,7 @@ nei_ldf <- subset(
 )
 #> ℹ Using year/date 2022
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmpd8yzWP/duckdb
+#> ℹ /tmp/RtmpW0bFv1/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
@@ -377,10 +396,11 @@ nei_counts <- cnefe_counts(
   polygon = nei_ldf,
   cache = FALSE
 )
+#> ℹ 1 municipality: 3 MB to download and about 111,385 addresses to process.
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [512ms]
+#> ✔ Converting the archive to .csv.gz (done once) [454ms]
 #> 
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 
@@ -397,7 +417,7 @@ nei_counts <- cnefe_counts(
 #> ℹ 285 points from the municipalities in `code_muni` fell outside the polygons
 #>   and were not counted. Possible causes are polygons that don't cover the whole
 #>   municipality, a coastline the polygons don't follow, or geocoding errors.
-#> ✔ Step 2/2 (Addresses counted) [1.1s]
+#> ✔ Step 2/2 (Addresses counted) [911ms]
 #> 
 
 # With scope = "geom", the municipalities the polygons intersect are read
@@ -407,13 +427,15 @@ nei_counts_auto <- cnefe_counts(polygon = nei_ldf, scope = "geom", cache = FALSE
 #>   Filho (2930709)
 #> ℹ Use `scope = "muni"` with `code_muni` to read only the municipalities you
 #>   choose.
+#> ℹ 4 municipalities: 64 MB to download and about 1.8 million addresses to
+#>   process.
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 #> ℹ Municipality 1 of 4: 2905701
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2905701_CAMACARI.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [1.1s]
+#> ✔ Converting the archive to .csv.gz (done once) [931ms]
 #> 
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 
@@ -422,7 +444,7 @@ nei_counts_auto <- cnefe_counts(polygon = nei_ldf, scope = "geom", cache = FALSE
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [515ms]
+#> ✔ Converting the archive to .csv.gz (done once) [456ms]
 #> 
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 
@@ -431,7 +453,7 @@ nei_counts_auto <- cnefe_counts(polygon = nei_ldf, scope = "geom", cache = FALSE
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [7.8s]
+#> ✔ Converting the archive to .csv.gz (done once) [6.7s]
 #> 
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 
@@ -440,18 +462,18 @@ nei_counts_auto <- cnefe_counts(polygon = nei_ldf, scope = "geom", cache = FALSE
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2930709_SIMOES_FILHO.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [283ms]
+#> ✔ Converting the archive to .csv.gz (done once) [245ms]
 #> 
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 
-#> ✔ Step 1/2 (Data and polygon ready) [15.5s]
+#> ✔ Step 1/2 (Data and polygon ready) [14.5s]
 #> 
 #> ℹ Step 2/2: Counting addresses per polygon...
 #> Warning: Overlapping polygons: 94 of the 111188 CNEFE points inside the polygons
 #> (0.085%) fall in more than one polygon, so each is counted in every polygon
 #> that contains it, and the counts summed over the polygons exceed the number of
 #> addresses.
-#> ✔ Step 2/2 (Addresses counted) [4.5s]
+#> ✔ Step 2/2 (Addresses counted) [3.8s]
 #> 
 # }
 ```

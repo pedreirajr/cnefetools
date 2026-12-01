@@ -203,6 +203,19 @@ average of the pooled points. Use a vector of codes instead.</p>
 </div>
 
 <div class="section">
+<h3 id="large-requests">Large requests<a class="anchor" aria-label="anchor" href="#large-requests"></a></h3>
+
+
+<p>Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table. With
+<code>verbose = TRUE</code>, it reports how much will be downloaded and how many
+addresses will be processed. A warning of class <code>cnefetools_large_request</code>,
+shown even with <code>verbose = FALSE</code>, flags a call that processes more than 20 million addresses, or that
+downloads more than 1 GB. The census tract files are not counted in the download. The call still runs. To silence the warning,
+wrap the call in <code>suppressWarnings(classes = "cnefetools_large_request")</code>.</p>
+</div>
+
+<div class="section">
 <h3 id="border-cells-at-the-edge-of-the-region">Border cells at the edge of the region<a class="anchor" aria-label="anchor" href="#border-cells-at-the-edge-of-the-region"></a></h3>
 
 
@@ -250,24 +263,26 @@ municipalities that fall beyond the grid are expected and not reported.</p>
 <span class="r-in"><span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pop_ph"</span>, <span class="st">"pop_ch"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  cache <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 municipality: <span style="font-weight: bold;">less than 1 MB</span> to download and about <span style="font-weight: bold;">9,354</span> addresses to</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   process.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Processing code 2929057</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/6: connecting to DuckDB and loading extensions...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/6 (DuckDB ready) <span style="color: #B2B2B2;">[3.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/6 (DuckDB ready) <span style="color: #B2B2B2;">[4.5s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/6: preparing census tracts in DuckDB...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/6 (Tracts ready) <span style="color: #B2B2B2;">[820ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/6 (Tracts ready) <span style="color: #B2B2B2;">[1.5s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 3/6: preparing CNEFE points in DuckDB...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/6 (CNEFE points ready) <span style="color: #B2B2B2;">[1.3s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/6 (CNEFE points ready) <span style="color: #B2B2B2;">[1.4s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 4/6: spatial join (points to tracts) and allocation prep...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 4/6 (Join and allocation) <span style="color: #B2B2B2;">[81ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 4/6 (Join and allocation) <span style="color: #B2B2B2;">[65ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 5/6: aggregating allocated values to H3 cells...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 5/6 (Hex aggregation) <span style="color: #B2B2B2;">[15ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 5/6 (Hex aggregation) <span style="color: #B2B2B2;">[12ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 6/6: joining results to the H3 grid...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 6/6 (sf output) <span style="color: #B2B2B2;">[97ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 6/6 (sf output) <span style="color: #B2B2B2;">[80ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Dasymetric interpolation diagnostics</span> ──</span>

@@ -470,7 +470,9 @@ doesn’t give the same answer, because such a cell would come back from
 both calls, each holding only its own side.
 [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md)
 takes a vector too, and returns the records of every municipality in one
-table.
+table. Before reading, every function says how much it will download and
+how many addresses it will process, and warns when a call is large
+enough to take a lot of time or memory.
 
 ``` r
 

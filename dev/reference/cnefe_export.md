@@ -100,24 +100,26 @@ for the transient cache.
 # \donttest{
 # Write a municipality to a project directory as Parquet
 path <- cnefe_export(2929057, path = tempdir(), cache = FALSE, overwrite = TRUE)
+#> ℹ 1 municipality: less than 1 MB to download and about 9,354 addresses to
+#>   process.
 #> ℹ Processing municipality code 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [46ms]
+#> ✔ Converting the archive to .csv.gz (done once) [39ms]
 #> 
-#> ℹ Reading file1f7eedf6fb8.csv.gz with arrow
-#> ✔ Reading file1f7eedf6fb8.csv.gz with arrow [39ms]
+#> ℹ Reading file1eb36b727d02.csv.gz with arrow
+#> ✔ Reading file1eb36b727d02.csv.gz with arrow [31ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 #> ℹ Writing cnefe_2022_2929057.parquet
-#> ✔ Writing cnefe_2022_2929057.parquet [21ms]
+#> ✔ Writing cnefe_2022_2929057.parquet [17ms]
 #> 
-#> ✔ Wrote 9354 records to /tmp/Rtmpd8yzWP/cnefe_2022_2929057.parquet (0.3 MB).
+#> ✔ Wrote 9354 records to /tmp/RtmpW0bFv1/cnefe_2022_2929057.parquet (0.3 MB).
 
 # Read it back without touching the network
 cnefe <- read_cnefe(file = path)
 #> ℹ Reading cnefe_2022_2929057.parquet as Parquet
-#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [29ms]
+#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [14ms]
 #> 
 #> ✔ Read 9354 records from cnefe_2022_2929057.parquet
 # }

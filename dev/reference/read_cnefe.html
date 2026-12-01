@@ -156,6 +156,20 @@ that stays put, use <code><a href="cnefe_export.html">cnefe_export()</a></code>.
 article on the package website covers both.</p>
     </div>
     <div class="section level2">
+    <h2 id="large-requests">Large requests<a class="anchor" aria-label="anchor" href="#large-requests"></a></h2>
+
+
+<p>Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table. With
+<code>verbose = TRUE</code>, it reports how much will be downloaded and how many
+addresses will be read. The whole table is held in memory, so a warning of
+class <code>cnefetools_large_request</code>, shown even with <code>verbose = FALSE</code>, flags a
+call that reads more than 10 million addresses with <code>output = "arrow"</code> (about
+2.6 GB of RAM), more than 3 million with <code>output = "sf"</code> (about 2 GB), or
+that downloads more than 1 GB. The call still runs. To silence the warning,
+wrap the call in <code>suppressWarnings(classes = "cnefetools_large_request")</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="cnefe_export.html">cnefe_export()</a></code> to write a municipality to a persistent, optimized
 file that this function can read back through <code>file</code>.</p></div>
@@ -166,72 +180,79 @@ file that this function can read back through <code>file</code>.</p></div>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># Read CNEFE data as an Arrow table</span></span></span>
 <span class="r-in"><span><span class="va">cnefe</span> <span class="op">&lt;-</span> <span class="fu">read_cnefe</span><span class="op">(</span>code_muni <span class="op">=</span> <span class="fl">2929057</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 municipality: <span style="font-weight: bold;">less than 1 MB</span> to download and about <span style="font-weight: bold;">9,354</span> addresses to</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   process.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Processing municipality code <span style="color: #0000BB;">2929057</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[47ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[62ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1f7e1230b403.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1f7e1230b403.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[23ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1eb31e0b5597.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1eb31e0b5597.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[18ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Read <span style="color: #0000BB;">9354</span> records from CNEFE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Read a local file instead, with no network access. overwrite = TRUE because</span></span></span>
 <span class="r-in"><span><span class="co"># cnefe_export() refuses to clobber an existing export by default.</span></span></span>
 <span class="r-in"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="cnefe_export.html">cnefe_export</a></span><span class="op">(</span><span class="fl">2929057</span>, path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, cache <span class="op">=</span> <span class="cn">FALSE</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 municipality: <span style="font-weight: bold;">less than 1 MB</span> to download and about <span style="font-weight: bold;">9,354</span> addresses to</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   process.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Processing municipality code <span style="color: #0000BB;">2929057</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[45ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[37ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1f7e7ffae367.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1f7e7ffae367.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[22ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1eb32a109012.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1eb32a109012.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[17ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Read <span style="color: #0000BB;">9354</span> records from CNEFE</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Writing <span style="color: #0000BB;">cnefe_2022_2929057.parquet</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">cnefe_2022_2929057.parquet</span> <span style="color: #B2B2B2;">[20ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Writing <span style="color: #0000BB;">cnefe_2022_2929057.parquet</span> <span style="color: #B2B2B2;">[16ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Wrote <span style="color: #0000BB;">9354</span> records to <span style="color: #0000BB;">/tmp/Rtmpd8yzWP/cnefe_2022_2929057.parquet</span> (0.3 MB).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Wrote <span style="color: #0000BB;">9354</span> records to <span style="color: #0000BB;">/tmp/RtmpW0bFv1/cnefe_2022_2929057.parquet</span> (0.3 MB).</span>
 <span class="r-in"><span><span class="va">cnefe_local</span> <span class="op">&lt;-</span> <span class="fu">read_cnefe</span><span class="op">(</span>file <span class="op">=</span> <span class="va">path</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">cnefe_2022_2929057.parquet</span> as Parquet</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">cnefe_2022_2929057.parquet</span> as Parquet <span style="color: #B2B2B2;">[12ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">cnefe_2022_2929057.parquet</span> as Parquet <span style="color: #B2B2B2;">[10ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Read <span style="color: #0000BB;">9354</span> records from <span style="color: #0000BB;">cnefe_2022_2929057.parquet</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Read as an sf spatial object</span></span></span>
 <span class="r-in"><span><span class="va">cnefe_sf</span> <span class="op">&lt;-</span> <span class="fu">read_cnefe</span><span class="op">(</span>code_muni <span class="op">=</span> <span class="fl">2929057</span>, output <span class="op">=</span> <span class="st">"sf"</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 municipality: <span style="font-weight: bold;">less than 1 MB</span> to download and about <span style="font-weight: bold;">9,354</span> addresses to</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   process.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Processing municipality code <span style="color: #0000BB;">2929057</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[44ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[39ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1f7e5f591596.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1f7e5f591596.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[21ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1eb357dd7967.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1eb357dd7967.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[17ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Read <span style="color: #0000BB;">9354</span> records from CNEFE</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting to <span style="color: #0000BB;">sf</span> object</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting to <span style="color: #0000BB;">sf</span> object <span style="color: #B2B2B2;">[19ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting to <span style="color: #0000BB;">sf</span> object <span style="color: #B2B2B2;">[25ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Created <span style="color: #0000BB;">&lt;sf&gt;</span> object with <span style="color: #0000BB;">9354</span> points (CRS: EPSG:4674)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Read two municipalities into one table</span></span></span>
 <span class="r-in"><span><span class="va">cnefe_two</span> <span class="op">&lt;-</span> <span class="fu">read_cnefe</span><span class="op">(</span>code_muni <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2929057</span>, <span class="fl">2919207</span><span class="op">)</span>, cache <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2 municipalities: <span style="font-weight: bold;">3 MB</span> to download and about <span style="font-weight: bold;">120,739</span> addresses to process.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Processing municipality codes <span style="color: #0000BB;">2929057</span> and <span style="color: #0000BB;">2919207</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Municipality 1 of 2: <span style="color: #0000BB;">2929057</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[46ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[38ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Municipality 2 of 2: <span style="color: #0000BB;">2919207</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[514ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[438ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1f7e6e1ab53e.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1f7e6e1ab53e.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[23ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1eb33f31d93a.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1eb33f31d93a.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[17ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1f7e352f8c4a.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1f7e352f8c4a.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[81ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Reading <span style="color: #0000BB;">file1eb31142c6be.csv.gz</span> with <span style="color: #0000BB;">arrow</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Reading <span style="color: #0000BB;">file1eb31142c6be.csv.gz</span> with <span style="color: #0000BB;">arrow</span> <span style="color: #B2B2B2;">[60ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Read <span style="color: #0000BB;">120739</span> records from CNEFE</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

@@ -185,6 +185,18 @@ can't, because it's an average over the allocated points, and two
 averages don't give the average of the pooled points. Use a vector of
 codes instead.
 
+### Large requests
+
+Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table.
+With `verbose = TRUE`, it reports how much will be downloaded and how
+many addresses will be processed. A warning of class
+`cnefetools_large_request`, shown even with `verbose = FALSE`, flags a
+call that processes more than 20 million addresses, or that downloads
+more than 1 GB. The census tract files are not counted in the download.
+The call still runs. To silence the warning, wrap the call in
+`suppressWarnings(classes = "cnefetools_large_request")`.
+
 ### Polygons at the edge of the region
 
 Under the default `scope = "muni"`, only the addresses and tracts of the
@@ -228,33 +240,34 @@ poly_pop <- tracts_to_polygon(
   vars = c("pop_ph", "pop_ch"),
   cache = FALSE
 )
+#> ℹ 1 municipality: 3 MB to download and about 111,385 addresses to process.
 #> ℹ Processing municipality code 2919207...
 #> ℹ Step 1/6: aligning CRS...
 #> ℹ Input CRS: "EPSG:4674" | Output CRS: "EPSG:4674"
 #> ℹ Step 1/6: aligning CRS...
 
-#> ✔ Step 1/6 (CRS alignment) [49ms]
+#> ✔ Step 1/6 (CRS alignment) [29ms]
 #> 
 #> ℹ Step 2/6: connecting to DuckDB and loading extensions...
-#> ✔ Step 2/6 (DuckDB ready) [341ms]
+#> ✔ Step 2/6 (DuckDB ready) [305ms]
 #> 
 #> ℹ Step 3/6: preparing census tracts in DuckDB...
-#> ✔ Step 3/6 (Tracts ready) [2.1s]
+#> ✔ Step 3/6 (Tracts ready) [1.5s]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [519ms]
+#> ✔ Converting the archive to .csv.gz (done once) [770ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
-#> ✔ Step 4/6 (CNEFE points ready) [2.5s]
+#> ✔ Step 4/6 (CNEFE points ready) [2.8s]
 #> 
 #> ℹ Step 5/6: spatial join (points to tracts) and allocation...
-#> ✔ Step 5/6 (Join and allocation) [829ms]
+#> ✔ Step 5/6 (Join and allocation) [711ms]
 #> 
 #> ℹ Step 6/6: aggregating allocated values to polygons...
-#> ✔ Step 6/6 (Polygon aggregation) [27ms]
+#> ✔ Step 6/6 (Polygon aggregation) [21ms]
 #> 
 #> 
 #> ── Dasymetric interpolation diagnostics ──
@@ -285,18 +298,20 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 #>   Filho (2930709)
 #> ℹ Use `scope = "muni"` with `code_muni` to read only the municipalities you
 #>   choose.
+#> ℹ 4 municipalities: 64 MB to download and about 1.8 million addresses to
+#>   process.
 #> ℹ Processing municipality code 2905701, 2919207, 2927408, and 2930709...
 #> ℹ Step 1/6: aligning CRS...
 #> ℹ Input CRS: "EPSG:4674" | Output CRS: "EPSG:4674"
 #> ℹ Step 1/6: aligning CRS...
 
-#> ✔ Step 1/6 (CRS alignment) [36ms]
+#> ✔ Step 1/6 (CRS alignment) [28ms]
 #> 
 #> ℹ Step 2/6: connecting to DuckDB and loading extensions...
-#> ✔ Step 2/6 (DuckDB ready) [373ms]
+#> ✔ Step 2/6 (DuckDB ready) [322ms]
 #> 
 #> ℹ Step 3/6: preparing census tracts in DuckDB...
-#> ✔ Step 3/6 (Tracts ready) [1.3s]
+#> ✔ Step 3/6 (Tracts ready) [2.4s]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 #> ℹ Municipality 1 of 4: 2905701
@@ -304,7 +319,7 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2905701_CAMACARI.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [1.1s]
+#> ✔ Converting the archive to .csv.gz (done once) [936ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
@@ -313,7 +328,7 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [509ms]
+#> ✔ Converting the archive to .csv.gz (done once) [449ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
@@ -322,7 +337,7 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [7.9s]
+#> ✔ Converting the archive to .csv.gz (done once) [6.5s]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
@@ -331,17 +346,17 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2930709_SIMOES_FILHO.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [280ms]
+#> ✔ Converting the archive to .csv.gz (done once) [242ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
-#> ✔ Step 4/6 (CNEFE points ready) [21.3s]
+#> ✔ Step 4/6 (CNEFE points ready) [18.8s]
 #> 
 #> ℹ Step 5/6: spatial join (points to tracts) and allocation...
-#> ✔ Step 5/6 (Join and allocation) [22.3s]
+#> ✔ Step 5/6 (Join and allocation) [17.7s]
 #> 
 #> ℹ Step 6/6: aggregating allocated values to polygons...
-#> ✔ Step 6/6 (Polygon aggregation) [26ms]
+#> ✔ Step 6/6 (Polygon aggregation) [22ms]
 #> 
 #> 
 #> ── Dasymetric interpolation diagnostics ──
