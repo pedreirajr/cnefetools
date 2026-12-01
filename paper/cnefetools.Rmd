@@ -5,14 +5,13 @@ abstract: >
   Brazilian National Address File for Statistical Purposes (CNEFE), a
   geocoded register from the 2022 census, published by the Instituto
   Brasileiro de Geografia e Estatística (IBGE), with 111.1 million
-  records, one for each type of use found at an address. Although the CNEFE enables fine-grained spatial
-  analyses central to urban and regional planning, such as characterising
-  land use patterns and
-  redistributing census aggregates to arbitrary spatial zones, leveraging
-  it requires overcoming both access barriers, arising from its distribution
-  across thousands of municipality-level files with no unified programmatic
-  interface, and computational barriers from spatial operations that scale
-  to millions of records. cnefetools addresses both through
+  records, one for each type of use found at an address. The CNEFE supports
+  fine-grained spatial analyses central to urban and regional planning, such
+  as characterizing land use patterns and redistributing census aggregates to
+  arbitrary spatial zones. Using it, however, is held back by the spread of
+  the data across thousands of municipality-level files with no unified
+  programmatic interface and by spatial operations that scale to millions of
+  records. cnefetools addresses both through
   four capabilities: (i) downloading and caching CNEFE data for any of Brazil's
   5,570 municipalities; (ii) aggregating address counts to H3 hexagonal grids or
   user-supplied polygons; (iii) computing land use mix indices; and (iv) performing
@@ -482,7 +481,7 @@ data for the municipality of Lauro de Freitas, Bahia (IBGE code
 ## Reading CNEFE data: `read_cnefe()`
 
 `read_cnefe()` is the entry point to the package. It downloads (if not
-cached) and reads the CNEFE CSV for a municipality, returning either an
+cached) and reads the CNEFE CSV for one or more municipalities, returning either an
 \CRANpkg{arrow} [@arrow2026] `Table` or an \CRANpkg{sf} point object. The code below
 illustrates both output modes for Lauro de Freitas.
 
@@ -1250,7 +1249,8 @@ is handled in one call. The addresses of all the municipalities (and, in
 the interpolation functions, their census tracts) are pooled before
 anything is computed, and the H3 grid is built over the union of their
 boundaries. Each cell appears once, and a cell on a shared border holds
-the addresses of both municipalities.
+the addresses of both municipalities. `read_cnefe()` also takes a vector
+and stacks the records of the municipalities into one table.
 
 `code_muni` doesn't always have to be given, though. When the output
 units are polygons, it can be left out with `scope = "geom"` (described
@@ -1303,6 +1303,15 @@ replaces the observed $P$ with a fixed value under either scope, such as
 a residential share set by a land use plan [@pedreirajr2026bgbi], which
 also keeps the indices comparable across regions. The other indices are
 computed within each unit and don't depend on $P$.
+
+A vector of codes also makes it easy to ask for far more data than a
+session can handle, such as a whole state or the whole country, whose
+111.1 million records would need tens of gigabytes of memory as an `sf`
+object. Every function therefore reports, before downloading anything,
+how much it will download and how many addresses it will process, using
+the file size and record count of each municipality stored in the
+package, and warns when the request is large enough to strain memory or
+time.
 
 ## Utility functions {#utility-functions}
 
