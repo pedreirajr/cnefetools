@@ -85,3 +85,6 @@ cnefe_index_2022 <- build_cnefe_index_2022()
 
 # Store it as internal package data (sysdata.rda)
 usethis::use_data(cnefe_index_2022, internal = TRUE, overwrite = TRUE)
+
+# Rebuilding the index drops the zip_bytes and n_addresses columns. Run
+# data-raw/cnefe_index_sizes_2022.R afterwards to add them back (#128).

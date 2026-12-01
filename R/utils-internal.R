@@ -291,7 +291,7 @@
   # decompresses gzip natively, which removes the community `zipfs` extension
   # from the read path and, measured in data-raw/bench_gz_vs_zip.R, reads 2.29x
   # faster on Fortaleza at the same size on disk (#80 R1.11).
-  gz_name <- paste0(sub("[.]zip$", "", basename(url), ignore.case = TRUE), ".csv.gz")
+  gz_name <- .cnefe_gz_name(url)
 
   if (isTRUE(cache)) {
     cache_dir <- .cnefe_cache_dir(cache_dir, year)
@@ -391,6 +391,171 @@
     url = url
   )
 }
+
+#' Name of the cached gzipped CSV for a municipal ZIP URL
+#'
+#' @param url One or more `zip_url` values from the CNEFE index.
+#'
+#' @return The file names the cache uses, such as `2927408_SALVADOR.csv.gz`.
+#'
+#' @keywords internal
+#' @noRd
+.cnefe_gz_name <- function(url) {
+  paste0(sub("[.]zip$", "", basename(url), ignore.case = TRUE), ".csv.gz")
+}
+
+
+#' Tell the user how much a call will download and process
+#'
+#' A vector in `code_muni` can ask for a whole state or the whole country, and
+#' nothing used to say how much that means before the downloads started (#128).
+#' The CNEFE index carries the size of each municipal ZIP and its number of
+#' records (built by `data-raw/cnefe_index_sizes_2022.R`), so the totals are
+#' known before anything is read.
+#'
+#' Under `verbose`, a message gives the totals whenever there is more than one
+#' municipality or something to download. A warning, shown regardless of
+#' `verbose`, is raised when the call is large enough to be a problem:
+#'
+#' - `"arrow"` and `"sf"` (`read_cnefe()`) and `"r"` (the pure-R backend) hold
+#'   the records in memory. The memory is estimated from bytes per record
+#'   measured on Salvador (263 for the Arrow table, 654 for the sf object) and
+#'   from the peak of the pure-R backend on Sao Paulo (8.8 GB for 5.69 million
+#'   records, about 1,550 bytes each). The warning starts at 10 million
+#'   addresses for Arrow and at 3 million for sf and the pure-R backend.
+#' - `"duckdb"` streams the files, so memory stays flat, and the concern is
+#'   time. The warning starts at 20 million addresses.
+#' - Any call that downloads more than 1 GB is warned about too.
+#'
+#' Codes missing from the index are skipped here and reported by
+#' `.cnefe_ensure_zip()`, and an index without the size columns (a future
+#' edition) skips the whole check.
+#'
+#' @param code_munis Integer vector of the municipalities that will be read.
+#' @param load Where the records go: `"duckdb"`, `"r"`, `"arrow"` or `"sf"`.
+#' @param neighbors Whether more municipalities may be added later (an H3 grid
+#'   under `scope = "geom"`), which the message then mentions.
+#' @inheritParams .cnefe_ensure_zip
+#'
+#' @return The totals, invisibly, as a list.
+#'
+#' @keywords internal
+#' @noRd
+.cnefe_check_request_size <- function(
+  code_munis,
+  year,
+  cache = TRUE,
+  cache_dir = NULL,
+  verbose = TRUE,
+  load = c("duckdb", "r", "arrow", "sf"),
+  neighbors = FALSE
+) {
+  load <- match.arg(load)
+  index <- .get_cnefe_index(year)
+  if (!all(c("zip_bytes", "n_addresses") %in% names(index))) {
+    return(invisible(NULL))
+  }
+
+  rows <- index[index$code_muni %in% code_munis, , drop = FALSE]
+  if (nrow(rows) == 0L) {
+    return(invisible(NULL))
+  }
+
+  cached <- if (isTRUE(cache)) {
+    file.exists(file.path(.cnefe_cache_dir(cache_dir, year), .cnefe_gz_name(rows$zip_url)))
+  } else {
+    rep(FALSE, nrow(rows))
+  }
+
+  n_munis <- nrow(rows)
+  n_cached <- sum(cached)
+  download <- sum(rows$zip_bytes[!cached])
+  addresses <- sum(as.numeric(rows$n_addresses))
+  download_txt <- .cnefe_fmt_bytes(download)
+  addresses_txt <- .cnefe_fmt_count(addresses)
+  munis_txt <- format(n_munis, big.mark = ",")
+
+  if (verbose && (n_munis > 1L || download > 0)) {
+    cached_txt <- if (n_cached > 0L) paste0(" (", n_cached, " already cached)") else ""
+    cli::cli_inform(c(
+      "i" = paste0(
+        "{munis_txt} municipalit{cli::qty(n_munis)}{?y/ies}{cached_txt}: {.strong {download_txt}} to download ",
+        "and about {.strong {addresses_txt}} addresses to process."
+      ),
+      if (neighbors) {
+        c(" " = "Neighboring municipalities that the grid reaches are read as well and aren't counted here.")
+      }
+    ))
+  }
+
+  bytes_per_record <- c(arrow = 263, sf = 654, r = 1550)
+  min_addresses <- c(arrow = 10e6, sf = 3e6, r = 3e6, duckdb = 20e6)
+
+  bullets <- character()
+  if (addresses > min_addresses[[load]]) {
+    if (load == "duckdb") {
+      bullets <- c(bullets, "!" = "Processing about {addresses_txt} addresses can take a long time.")
+    } else {
+      memory_txt <- .cnefe_fmt_bytes(addresses * bytes_per_record[[load]])
+      bullets <- c(bullets, "!" = paste0(
+        "Holding about {addresses_txt} addresses in memory needs roughly ",
+        "{memory_txt} of RAM."
+      ))
+      bullets <- c(bullets, "i" = switch(
+        load,
+        arrow = "Reading fewer municipalities per call keeps memory down. {.fn cnefe_counts} and {.fn compute_lumi} on the default DuckDB backend don't hold the addresses in memory.",
+        sf = "{.code output = \"arrow\"} needs about 40% of that, and lets you filter the records before converting them to {.cls sf}.",
+        r = "{.code backend = \"duckdb\"} (the default) aggregates without holding the addresses in memory."
+      ))
+    }
+  }
+  if (download > 1e9) {
+    bullets <- c(bullets, "!" = "{download_txt} will be downloaded from IBGE.")
+  }
+
+  if (length(bullets) > 0L) {
+    cli::cli_warn(
+      c("This call reads {munis_txt} municipalit{cli::qty(n_munis)}{?y/ies}, a large request.", bullets),
+      class = "cnefetools_large_request"
+    )
+  }
+
+  invisible(list(
+    n_munis = n_munis,
+    n_cached = n_cached,
+    download_bytes = download,
+    n_addresses = addresses
+  ))
+}
+
+
+#' Format a byte count for messages
+#' @keywords internal
+#' @noRd
+.cnefe_fmt_bytes <- function(x) {
+  if (x >= 1e9) {
+    sprintf("%.1f GB", x / 1e9)
+  } else if (x >= 1e6) {
+    sprintf("%.0f MB", x / 1e6)
+  } else if (x > 0) {
+    "less than 1 MB"
+  } else {
+    "nothing"
+  }
+}
+
+
+#' Format an address count for messages
+#' @keywords internal
+#' @noRd
+.cnefe_fmt_count <- function(x) {
+  if (x >= 1e6) {
+    sprintf("%.1f million", x / 1e6)
+  } else {
+    format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+  }
+}
+
 
 #' Retrieve the CNEFE file of every requested municipality
 #'

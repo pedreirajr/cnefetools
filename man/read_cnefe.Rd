@@ -87,6 +87,19 @@ that stays put, use \code{\link[=cnefe_export]{cnefe_export()}}. The "Cache and 
 article on the package website covers both.
 }
 
+\section{Large requests}{
+
+Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table. With
+\code{verbose = TRUE}, it reports how much will be downloaded and how many
+addresses will be read. The whole table is held in memory, so a warning of
+class \code{cnefetools_large_request}, shown even with \code{verbose = FALSE}, flags a
+call that reads more than 10 million addresses with \code{output = "arrow"} (about
+2.6 GB of RAM), more than 3 million with \code{output = "sf"} (about 2 GB), or
+that downloads more than 1 GB. The call still runs. To silence the warning,
+wrap the call in \code{suppressWarnings(classes = "cnefetools_large_request")}.
+}
+
 \examples{
 \donttest{
 # Read CNEFE data as an Arrow table

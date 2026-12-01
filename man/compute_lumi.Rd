@@ -207,6 +207,17 @@ call per municipality gives each of them a different P, so indices from such
 calls aren't comparable with one another, nor with a regional call.
 }
 
+\subsection{Large requests}{
+
+Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table. With
+\code{verbose = TRUE}, it reports how much will be downloaded and how many
+addresses will be processed. A warning of class \code{cnefetools_large_request},
+shown even with \code{verbose = FALSE}, flags a call that processes more than 20 million addresses (3 million under \code{backend = "r"}, which holds them in memory), or that
+downloads more than 1 GB. The call still runs. To silence the warning,
+wrap the call in \code{suppressWarnings(classes = "cnefetools_large_request")}.
+}
+
 \subsection{Border cells at the edge of the region}{
 
 Under the default \code{scope = "muni"}, only the addresses of the municipalities

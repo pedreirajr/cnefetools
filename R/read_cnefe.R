@@ -36,6 +36,17 @@
 #' that stays put, use [cnefe_export()]. The "Cache and exported copies"
 #' article on the package website covers both.
 #'
+#' @section Large requests:
+#' Before downloading anything, the function looks up the size of each
+#' municipality's file and its number of addresses in an internal table. With
+#' `verbose = TRUE`, it reports how much will be downloaded and how many
+#' addresses will be read. The whole table is held in memory, so a warning of
+#' class `cnefetools_large_request`, shown even with `verbose = FALSE`, flags a
+#' call that reads more than 10 million addresses with `output = "arrow"` (about
+#' 2.6 GB of RAM), more than 3 million with `output = "sf"` (about 2 GB), or
+#' that downloads more than 1 GB. The call still runs. To silence the warning,
+#' wrap the call in `suppressWarnings(classes = "cnefetools_large_request")`.
+#'
 #' @param code_muni Integer. One or more seven-digit IBGE municipality codes.
 #'   Repeated codes are read only once. Omit it when reading a local file
 #'   through `file`.
@@ -123,6 +134,18 @@ read_cnefe <- function(
 
   code_muni <- .normalize_code_munis(code_muni)
   year <- .validate_year(year)
+
+  # Totals before anything is downloaded or read, with a warning when the call
+  # is large (#128)
+  .cnefe_check_request_size(
+    code_muni,
+    year = year,
+    cache = cache,
+    cache_dir = cache_dir,
+    verbose = verbose,
+    load = output,
+    neighbors = FALSE
+  )
 
   # Get the appropriate index for the requested year
   cnefe_index <- .get_cnefe_index(year)
