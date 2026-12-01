@@ -93,21 +93,21 @@ poa_hex_counts <- cnefe_counts(
   h3_resolution = 8
 )
 #> 
-ℹ Step 1/3: Ensuring the CNEFE data file...
+ℹ Step 1/3: Building full H3 grid over the municipal boundaries...
+
+✔ Step 1/3 (H3 grid built) [419ms]                                
+#> 
+ℹ Step 2/3: Ensuring the CNEFE data file...
 
                                             
 ℹ Using cached file: C:\Users\jorge\AppData\Local/R/cache/R/cnefetools/2022/4314902_PORTO_ALEGRE.csv.gz
-#> ℹ Step 1/3: Ensuring the CNEFE data file...
+#> ℹ Step 2/3: Ensuring the CNEFE data file...
 
-✔ Step 1/3 (CNEFE data ready) [190ms]      
-#> 
-ℹ Step 2/3: Building full H3 grid over municipality boundary...
-
-✔ Step 2/3 (H3 grid built) [3.7s]                              
+✔ Step 2/3 (CNEFE data ready) [231ms]      
 #> 
 ℹ Step 3/3: Counting address species per hexagon...
 
-✔ Step 3/3 (Addresses counted) [1.3s]              
+✔ Step 3/3 (Addresses counted) [1.2s]              
 
 head(poa_hex_counts)
 #> Simple feature collection with 6 features and 9 fields
@@ -200,14 +200,17 @@ poa_neigh_counts <- cnefe_counts(
 ℹ Using cached file: C:\Users\jorge\AppData\Local/R/cache/R/cnefetools/2022/4314902_PORTO_ALEGRE.csv.gz
 #> ℹ Step 1/2: Ensuring data and preparing polygon...
 
-✔ Step 1/2 (Data and polygon ready) [269ms]       
+✔ Step 1/2 (Data and polygon ready) [205ms]       
 #> 
 ℹ Step 2/2: Counting addresses per polygon...
-#> Warning: Polygon coverage: "100.0%" of CNEFE points captured.
+#> Warning: Polygon coverage: "100.0%" of the CNEFE points of the municipalities in
+#> `code_muni` were captured.
 #> ℹ 762110 of 762239 points are within the provided polygon.
-#> ℹ 129 points fell outside the polygon and were not counted.
+#> ℹ 129 points from the municipalities in `code_muni` fell outside the polygons
+#>   and were not counted. Possible causes are polygons that don't cover the whole
+#>   municipality, a coastline the polygons don't follow, or geocoding errors.
 #> 
-✔ Step 2/2 (Addresses counted) [2.6s]        
+✔ Step 2/2 (Addresses counted) [2.4s]        
 
 head(poa_neigh_counts)
 #> Simple feature collection with 6 features and 22 fields
@@ -280,6 +283,37 @@ Both approaches demonstrate how
 [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_counts.md)
 enables intra-urban analysis, moving beyond aggregate national
 statistics to reveal spatial patterns within cities.
+
+## Beyond a single municipality
+
+`code_muni` also accepts a vector of codes, which counts a region that
+spans several municipalities in one call. The addresses of all of them
+are pooled, the H3 grid is built over the union of their boundaries, and
+each cell appears once, so a cell on a shared border holds the addresses
+of both sides. Binding the outputs of one call per municipality doesn’t
+give the same result, since such a cell would come back from both calls.
+
+By default (`scope = "muni"`), only the addresses of the municipalities
+in `code_muni` are read, so a cell or polygon on the outer edge of the
+area leaves out the addresses of the neighbor it overlaps. With
+`scope = "geom"`, the municipalities that the output geometries reach
+are read too, and every cell or polygon receives all the addresses
+inside it. With polygons, `code_muni` can then be left out:
+
+``` r
+
+# Porto Alegre and its neighbor Canoas in a single grid
+poa_can_hex <- cnefe_counts(
+  code_muni = c(4314902, 4304606),
+  h3_resolution = 8
+)
+
+# The municipalities the neighborhoods intersect are found on their own
+poa_neigh_counts_geom <- cnefe_counts(
+  polygon = poa_neighborhoods,
+  scope = "geom"
+)
+```
 
 ## References
 

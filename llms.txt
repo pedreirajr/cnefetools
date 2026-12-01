@@ -41,21 +41,21 @@ remotes::install_github("pedreirajr/cnefetools")
 
 | Function | Description |
 |----|----|
-| [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/reference/read_cnefe.md) | Downloads and reads CNEFE data for a municipality, or reads a local file with `file = ...`, and returns an Arrow table or `sf` object |
-| [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_counts.md) | Aggregates address counts to H3 hexagons or user-provided polygons |
-| [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/reference/compute_lumi.md) | Computes land-use mix indices on H3 hexagons or user-provided polygons |
-| [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_h3.md) | Dasymetric interpolation of census tract variables to an H3 grid via CNEFE dwelling points |
-| [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_polygon.md) | Dasymetric interpolation of census tract variables to user-provided polygons via CNEFE dwelling points |
+| [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/reference/read_cnefe.md) | Downloads and reads CNEFE data for one or more municipalities, or reads a local file with `file = ...`, and returns an Arrow table or `sf` object |
+| [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_counts.md) | Aggregates address counts to H3 hexagons or user-provided polygons, for one or more municipalities |
+| [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/reference/compute_lumi.md) | Computes land-use mix indices on H3 hexagons or user-provided polygons, for one or more municipalities |
+| [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_h3.md) | Dasymetric interpolation of census tract variables to an H3 grid via CNEFE dwelling points, for one or more municipalities |
+| [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_polygon.md) | Dasymetric interpolation of census tract variables to user-provided polygons via CNEFE dwelling points, for one or more municipalities |
 | [`cnefe_doc()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_doc.md) | Opens the official CNEFE methodological note (PDF) |
 | [`cnefe_dictionary()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_dictionary.md) | Opens the official CNEFE variable dictionary (Excel) |
 | [`cnefe_export()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_export.md) | Writes a municipality to a persistent file of your choice (Parquet, CSV or gzipped CSV) |
-| [`clear_cache_muni()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_muni.md), [`clear_cache_tracts()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_tracts.md) | Delete cached CNEFE files or census tract Parquet files from the cache directory |
+| [`clear_cache_muni()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_muni.md), [`clear_cache_tracts()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_tracts.md), [`clear_cache_boundaries()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_boundaries.md) | Delete cached CNEFE files, census tract Parquet files or municipality boundaries from the cache directory |
 
 ## Reading CNEFE data
 
 [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/reference/read_cnefe.md)
-downloads and reads the CNEFE CSV for a municipality, returning an Arrow
-table by default:
+downloads and reads the CNEFE CSV for one or more municipalities,
+returning an Arrow table by default:
 
 ``` r
 
@@ -107,7 +107,7 @@ tab_ssa_sf <- read_cnefe(
 temples_ssa <- tab_ssa_sf |>
   filter(COD_ESPECIE == 8)
 
-# Ploting religious establishments points for Salvador
+# Plotting religious establishments points for Salvador
 ggplot() +
   geom_sf(data = temples_ssa, size = 0.3, alpha = 0.6) +
   coord_sf() +
@@ -254,11 +254,11 @@ the Bidirectional Global-centered Balance Index (`bgbi`).
 
 All of them rest on a binary split: an address counts as residential
 when it’s a private household (`COD_ESPECIE == 1`) and as
-non-residential otherwise, and buildings under construction (type 7) are
-left out. So the indices measure the balance between housing and all
-other uses, not how diverse those other uses are. The residential share
-itself is returned as `p_res`, and if you need the individual
-non-residential types,
+non-residential otherwise, and addresses under construction or
+renovation (type 7) are left out. So the indices measure the balance
+between housing and all other uses, not how diverse those other uses
+are. The residential share itself is returned as `p_res`, and if you
+need the individual non-residential types,
 [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_counts.md)
 keeps all eight.
 
@@ -454,6 +454,70 @@ See the [tracts_to
 article](https://pedreirajr.github.io/cnefetools/articles/tracts_to.html)
 for details.
 
+## Working with several municipalities
+
+[`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_counts.md),
+[`compute_lumi()`](https://pedreirajr.github.io/cnefetools/reference/compute_lumi.md),
+[`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_h3.md)
+and
+[`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_polygon.md)
+accept a vector of IBGE codes in `code_muni`. The addresses (and census
+tracts) of all of them are read as one table, the H3 grid is built over
+the union of their boundaries, and each cell or polygon appears once in
+the result, so a cell on a shared border holds the addresses of both
+sides. Calling a function once per municipality and binding the results
+doesn’t give the same answer, because such a cell would come back from
+both calls, each holding only its own side.
+[`read_cnefe()`](https://pedreirajr.github.io/cnefetools/reference/read_cnefe.md)
+takes a vector too, and returns the records of every municipality in one
+table. Before reading, every function says how much it will download and
+how many addresses it will process, and warns when a call is large
+enough to take a lot of time or memory.
+
+``` r
+
+# Salvador and Lauro de Freitas in a single grid
+hex_region <- cnefe_counts(code_muni = c(2927408, 2919207))
+```
+
+The `scope` argument decides which addresses are used. With the default,
+`scope = "muni"`, only the addresses of the municipalities in
+`code_muni` are read, so a cell or polygon on the outer edge of the area
+leaves out the part of it that lies in a municipality you didn’t
+request. With `scope = "geom"`, the municipalities that the output
+geometries reach are read as well, and every cell or polygon receives
+all the addresses inside it. This is slower, since each neighbor is
+downloaded and read in full. With polygons, `scope = "geom"` also finds
+those municipalities on its own, so `code_muni` can be left out:
+
+``` r
+
+library(geobr)
+
+nei_ldf <- subset(read_neighborhood(year = 2022), code_muni == 2919207)
+
+counts_nei <- cnefe_counts(polygon = nei_ldf, scope = "geom")
+```
+
+In
+[`compute_lumi()`](https://pedreirajr.github.io/cnefetools/reference/compute_lumi.md),
+the scope also sets where the citywide residential share P comes from:
+every address of the municipalities read (`"muni"`) or only those inside
+the output geometries (`"geom"`). With several municipalities, P belongs
+to the whole region. `p_target` replaces P with a share you choose, for
+example a target set by a land-use plan, so that `bgbi` measures the
+distance to that goal:
+
+``` r
+
+lumi_target <- compute_lumi(code_muni = 2919207, p_target = 0.7)
+```
+
+Each function’s help page explains these choices in its “Several
+municipalities” and “Border cells at the edge of the region” sections
+(“Polygons at the edge of the region” in
+[`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_polygon.md)).
+
 ## DuckDB-powered spatial operations
 
 Under the hood, **{cnefetools}** uses [DuckDB](https://duckdb.org/) as
@@ -463,7 +527,7 @@ address table never has to sit in memory. Its advantage over pure R
 grows with the size of the municipality. On São Paulo, the largest in
 the country,
 [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_counts.md)
-runs more than 15 times faster and its peak memory is more than 12 times
+runs more than 20 times faster and its peak memory is more than 12 times
 smaller.
 
 Two DuckDB extensions do the spatial work:
@@ -502,7 +566,7 @@ for the measurements.
 
 While caching speeds up repeated analyses by avoiding redundant
 downloads, users may want to free up disk space or force a fresh
-download. **{cnefetools}** provides two dedicated functions for
+download. **{cnefetools}** provides three dedicated functions for
 fine-grained control over the local cache, allowing you to remove cached
 files selectively or all at once.
 
@@ -518,16 +582,33 @@ clear_cache_muni(2919207)   # delete only the file for Lauro de Freitas-BA
 ```
 
 [`clear_cache_tracts()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_tracts.md)
-removes cached census tract Parquet files. You can filter by state using
-a two-letter UF abbreviation, a two-digit numeric state code, or a
-seven-digit municipality code (resolved to its state automatically):
+removes cached census tract Parquet files.
+[`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_h3.md)
+and
+[`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_polygon.md)
+download only the tracts of the municipalities they read and keep one
+file per municipality (earlier versions kept one file per state, and
+those are removed too). You can filter by state using a two-letter UF
+abbreviation, a two-digit numeric state code, or a seven-digit
+municipality code (resolved to its state automatically):
 
 ``` r
 
 clear_cache_tracts()        # delete all cached census tract Parquets
-clear_cache_tracts("BA")    # delete only the Parquet for Bahia
+clear_cache_tracts("BA")    # delete only the Parquets for Bahia
 clear_cache_tracts(29)      # same, using the numeric state code
 clear_cache_tracts(2919207) # same, using a municipality code
+```
+
+[`clear_cache_boundaries()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_boundaries.md)
+removes the municipality boundaries, which are used to build the H3
+grids and to find the municipalities that a layer reaches. They are kept
+at full resolution, one small file per municipality:
+
+``` r
+
+clear_cache_boundaries()          # delete every cached boundary
+clear_cache_boundaries(2919207)   # delete only the boundary of Lauro de Freitas-BA
 ```
 
 If you moved the cache with `cache_dir`, pass the same `cache_dir` to
@@ -537,9 +618,10 @@ these functions, so they clean the folder you’re actually using.
 
 If you use **{cnefetools}** in your work, please cite it as:
 
-> Pedreira Junior, J.U. & Stabile, B.H.M. (2026). cnefetools: Access and
-> Analysis of Brazilian CNEFE Address Data. R package, available on
-> CRAN: <https://CRAN.R-project.org/package=cnefetools>
+> Pedreira Junior, J. U. & Stabile, B. H. M. (2026). cnefetools: Access
+> and Analysis of Brazilian CNEFE Address Data. R package version 0.3.0.
+> DOI
+> [10.32614/CRAN.package.cnefetools](https://doi.org/10.32614/CRAN.package.cnefetools).
 
 If you use the land use mix index functions in
 [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/reference/compute_lumi.md),
@@ -548,13 +630,15 @@ particularly the BGBI, please also cite:
 > Pedreira Junior, J. U.; Louro, T. V.; Assis, L. B. M.; Brito, P. L.;
 > Bomfim, F. G. (2026). BGBI: A citywide-referenced and bidirectional
 > land use mix index for planning and policy evaluation. **Land Use
-> Policy**, 169, 108135.
-> [DOI](https://doi.org/10.1016/j.landusepol.2026.108135)
+> Policy**, 169, 108135. DOI
+> [10.1016/j.landusepol.2026.108135](https://doi.org/10.1016/j.landusepol.2026.108135)
 
 # Package index
 
 ## All functions
 
+- [`clear_cache_boundaries()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_boundaries.md)
+  : Delete cached municipality boundaries
 - [`clear_cache_muni()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_muni.md)
   : Delete cached CNEFE data files
 - [`clear_cache_tracts()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_tracts.md)
@@ -566,11 +650,11 @@ particularly the BGBI, please also cite:
 - [`cnefe_doc()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_doc.md)
   : Open the official CNEFE methodological note
 - [`cnefe_export()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_export.md)
-  : Export CNEFE data to a persistent, optimised file
+  : Export CNEFE data to a persistent, optimized file
 - [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/reference/compute_lumi.md)
   : Compute land-use mix indicators on a spatial grid
 - [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/reference/read_cnefe.md)
-  : Read CNEFE data for a given municipality
+  : Read CNEFE data for one or more municipalities
 - [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_h3.md)
   : Convert census tract aggregates to an H3 grid using CNEFE points
 - [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_polygon.md)

@@ -2,6 +2,8 @@
 
 ## All functions
 
+- [`clear_cache_boundaries()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_boundaries.md)
+  : Delete cached municipality boundaries
 - [`clear_cache_muni()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_muni.md)
   : Delete cached CNEFE data files
 - [`clear_cache_tracts()`](https://pedreirajr.github.io/cnefetools/reference/clear_cache_tracts.md)
@@ -13,11 +15,11 @@
 - [`cnefe_doc()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_doc.md)
   : Open the official CNEFE methodological note
 - [`cnefe_export()`](https://pedreirajr.github.io/cnefetools/reference/cnefe_export.md)
-  : Export CNEFE data to a persistent, optimised file
+  : Export CNEFE data to a persistent, optimized file
 - [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/reference/compute_lumi.md)
   : Compute land-use mix indicators on a spatial grid
 - [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/reference/read_cnefe.md)
-  : Read CNEFE data for a given municipality
+  : Read CNEFE data for one or more municipalities
 - [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_h3.md)
   : Convert census tract aggregates to an H3 grid using CNEFE points
 - [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/reference/tracts_to_polygon.md)

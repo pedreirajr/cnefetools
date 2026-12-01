@@ -8,19 +8,19 @@ coordinates, and a free-text description of the establishment
 (`DSC_ESTABELECIMENTO`) for non-residential addresses.
 
 [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/reference/read_cnefe.md)
-downloads and reads CNEFE data for any municipality, returning either an
-Arrow table (default) or an `sf` spatial object of point data. This
-article walks through a practical example: filtering health facilities
-and finding those that contain the term “hospital” in the
+downloads and reads CNEFE data for one or more municipalities, returning
+either an Arrow table (default) or an `sf` spatial object of point data.
+This article walks through a practical example: filtering health
+facilities and finding those that contain the term “hospital” in the
 `DSC_ESTABELECIMENTO` column.
 
 ## Downloading CNEFE data
 
 You can download CNEFE data for any Brazilian municipality with just a
 single line of code. By setting `output = "sf"`, the result is returned
-as a spatial `sf` object, ready for mapping and spatial analysis. To
-avoid downloading the same file in all sections, you can cache the
-municipality of interest by setting the `cache` parameter to `TRUE`.
+as a spatial `sf` object, ready for mapping and spatial analysis. The
+file is cached by default (`cache = TRUE`), so the later sections reuse
+it instead of downloading it again.
 
 ``` r
 
@@ -35,6 +35,15 @@ ssa_cnefe <- read_cnefe(code_muni = 2927408, cache = TRUE, output = "sf")
 Be careful, however, when plotting the full dataset, since large
 municipalities may contain millions of points (Salvador has over 1.3
 million records).
+
+`code_muni` also takes several codes. The records of every municipality
+come back in one table, and the `COD_MUNICIPIO` column tells them apart:
+
+``` r
+
+# Salvador and Lauro de Freitas in one sf object
+region_cnefe <- read_cnefe(code_muni = c(2927408, 2919207), output = "sf")
+```
 
 ## Exploring available columns
 
@@ -65,7 +74,7 @@ Key columns for this example:
 
 - **`COD_ESPECIE`** — address type (1 = private household, 2 =
   collective household, 3 = agricultural, 4 = educational, 5 = health, 6
-  = other, 7 = under construction, 8 = religious).
+  = other, 7 = under construction or renovation, 8 = religious).
 - **`DSC_ESTABELECIMENTO`** — free-text name/description of the
   establishment (only filled for non-residential addresses).
 - **`geometry`** — point geometry with geographic coordinates.
@@ -223,7 +232,7 @@ ssa_hospitals
 
 ## Mapping the results
 
-Since we already have an `sf` object, we can visualise the locations
+Since we already have an `sf` object, we can visualize the locations
 directly with `mapview`:
 
 ``` r
