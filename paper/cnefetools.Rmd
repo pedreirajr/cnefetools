@@ -444,7 +444,10 @@ repository, so any of them can be rebuilt or audited.
 
 The index is built by `data-raw/cnefe_index_2022.R`, which takes the
 list of 2022 municipalities from \CRANpkg{geobr} and the file names from
-the directory listing of each state on the IBGE FTP server.
+the directory listing of each state on the IBGE FTP server. Then
+`data-raw/cnefe_index_sizes_2022.R` adds the size of each municipal file
+and its number of records, counted from the state files that IBGE also
+publishes.
 
 The census tract assets are built by `data-raw/sc_assets_build.R`. Tract
 geometries come from \CRANpkg{geobr}, and tract attributes come from
