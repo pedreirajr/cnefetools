@@ -69,8 +69,8 @@
 #'   option: it materializes the filtered address table in R memory, so its
 #'   footprint grows with the municipality, while DuckDB aggregates in a
 #'   streaming fashion and stays nearly flat. On São Paulo (5.7 million
-#'   addresses) the measured peak is about 9 GB under `"r"` against 0.7 GB
-#'   under `"duckdb"`, alongside being roughly 13 times slower.
+#'   addresses) the measured peak is about 8.8 GB under `"r"` against 0.7 GB
+#'   under `"duckdb"`, alongside being roughly 22 times slower.
 #'
 #'   If the constraint is memory rather than installability, keep the DuckDB
 #'   backend and cap it with the `cnefetools.duckdb_config` option instead. See
