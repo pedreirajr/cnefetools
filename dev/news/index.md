@@ -2,6 +2,33 @@
 
 ## cnefetools (development version)
 
+## cnefetools 0.4.0
+
+CRAN release: 2026-12-01
+
+### Breaking changes
+
+- The new `scope` argument (and `p_target` in
+  [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md))
+  sits before `verbose`, `cache`, `cache_dir` and `backend` in
+  [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
+  and
+  [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md),
+  and before `cache`, `cache_dir` and `verbose` in
+  [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_h3.md)
+  and
+  [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_polygon.md).
+  Calls that pass any of those arguments by position must now name them.
+  Calls that name them, as in the documentation, are unaffected
+  ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
+
+- Municipal boundaries are now read at full resolution instead of the
+  simplified `geobr` boundaries, so H3 grids built from `code_muni` can
+  differ from those of 0.3.0 by a few cells along the border. Lauro de
+  Freitas and Fortaleza at resolution 9 now have 547 and 2,648 cells,
+  against 550 and 2,651 before
+  ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
+
 ### New features
 
 - [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md),
@@ -9,24 +36,46 @@
   [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_h3.md)
   and
   [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_polygon.md)
-  now accept a vector of municipality codes in `code_muni`. The CNEFE
-  files of all of them are read as one table, the H3 grid is built over
-  the union of the boundaries, and for
+  now accept a vector of municipality codes in `code_muni`. The
+  addresses of all of them are read as one table, the H3 grid is built
+  over the union of their boundaries, and in
   [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md)
-  the citywide share P is computed over the whole region. This replaces
-  the pattern of calling a function once per municipality and binding
-  the results, which does not give a correct regional result: the grid
-  of each municipality includes the H3 cells that intersect its
-  boundary, so a cell on a shared border is returned by both calls, each
-  holding only its own side. Removing the repeated rows then discards
-  one municipality’s contribution, and averaging the two values of an
-  index is wrong (20 private households on one side and 51 other-use
-  addresses on the other give a residential share of 20 / 71 in the
-  pooled cell, not the 0.5 that the average of the two separate shares
-  gives). With a vector every cell appears once. A call with a single
-  code behaves as before. The codes can be given as numbers or as
-  strings, alone or in a vector, and repeated codes are dropped
+  the citywide share P is computed over the whole region. Every cell
+  appears once, and a cell on a shared border holds the addresses of
+  both municipalities. Calling a function once per municipality and
+  binding the results doesn’t give the same answer, because such a cell
+  comes back from both calls, each holding only its own side, and
+  averaging the two values of an index is wrong. A call with a single
+  code behaves as before. The codes can be numbers or strings, and
+  repeated codes are dropped
   ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
+
+- [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md)
+  also accepts a vector of codes and returns the records of all the
+  municipalities in one table, in the order given. A column that Arrow
+  reads with different types in different municipalities (for example,
+  one that is empty in a small municipality) is converted to a type that
+  fits all of them
+  ([\#126](https://github.com/pedreirajr/cnefetools/issues/126)).
+
+- Before downloading anything,
+  [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md),
+  [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md),
+  [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md),
+  [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_h3.md)
+  and
+  [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_polygon.md)
+  report how many of the requested municipalities are already cached,
+  how much will be downloaded and how many addresses will be processed.
+  A warning of class `cnefetools_large_request`, shown even with
+  `verbose = FALSE`, flags calls large enough to strain memory or time:
+  more than 10 million addresses for
+  [`read_cnefe()`](https://pedreirajr.github.io/cnefetools/dev/reference/read_cnefe.md)
+  with Arrow output, 3 million for `output = "sf"` and `backend = "r"`,
+  which hold the records in memory, 20 million on the DuckDB backend, or
+  a download over 1 GB. The call still runs. The sizes and record counts
+  of every municipality ship with the package
+  ([\#128](https://github.com/pedreirajr/cnefetools/issues/128)).
 
 - New `scope = c("muni", "geom")` argument in
   [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md),
@@ -73,13 +122,11 @@
 
 ### Minor improvements
 
-- Municipal boundaries are now read at full resolution from a file
-  published with the package and cached one file per municipality,
-  instead of the simplified `geobr` boundaries, which remain the
-  fallback. H3 grids built from `code_muni` may therefore differ
-  slightly along the border from those of 0.3.0. The cached boundaries
-  can be removed with
-  [`clear_cache_boundaries()`](https://pedreirajr.github.io/cnefetools/dev/reference/clear_cache_boundaries.md)
+- Municipal boundaries are read from a file published with the package,
+  through DuckDB’s `httpfs` extension on either backend, and cached one
+  file per municipality. The simplified `geobr` boundaries remain the
+  fallback when the file can’t be reached. A corrupt cached boundary is
+  deleted and fetched again
   ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
 
 - [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_h3.md)
@@ -87,7 +134,8 @@
   [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_polygon.md)
   download only the census tracts of the municipalities they read, and
   cache them one file per municipality, instead of the whole state. A
-  state file already in the cache is still used
+  state file already in the cache is still used, and the cached tracts
+  are fetched again when the published release changes
   ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
 
 - Features of `polygon` that repeat an earlier geometry are dropped with
@@ -105,20 +153,6 @@
 
 ### Bug fixes
 
-- With `cache = FALSE`,
-  [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
-  and
-  [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md)
-  on the R backend no longer download the municipality twice. They now
-  read the file they already retrieved
-  ([\#121](https://github.com/pedreirajr/cnefetools/issues/121)).
-
-- An address whose H3 cell falls outside the grid of its own
-  municipality is no longer dropped when the neighboring municipality is
-  requested in the same call. On Salvador and Lauro de Freitas this
-  recovers 4 of 1,502,282 addresses that two separate calls leave out
-  ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
-
 - With `cache = FALSE`, temporary files are now deleted when the
   function exits, whether it succeeds or fails. Before,
   [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
@@ -130,13 +164,37 @@
   and
   [`tracts_to_polygon()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_polygon.md)
   left the census tract Parquet. They could also leave the CNEFE file
-  behind when they failed partway through
+  behind when they failed partway through. Parquet files are also opened
+  without memory mapping, so Windows no longer keeps them locked after
+  they are read
+  ([\#121](https://github.com/pedreirajr/cnefetools/issues/121),
+  [\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
+
+- With `cache = FALSE`,
+  [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
+  and
+  [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md)
+  on the R backend no longer download the municipality twice. They now
+  read the file they already retrieved
   ([\#121](https://github.com/pedreirajr/cnefetools/issues/121)).
 
 - A `cnefetools.duckdb_config` option with an unknown setting or the
   wrong shape no longer leaves a DuckDB connection open. The connection
   is now set to close before the option is applied
   ([\#121](https://github.com/pedreirajr/cnefetools/issues/121)).
+
+- The stage 2 report of
+  [`tracts_to_h3()`](https://pedreirajr.github.io/cnefetools/dev/reference/tracts_to_h3.md)
+  now gives the share of allocated points that fall inside the grid. It
+  used to count the points that had any H3 cell, which is all of them,
+  so it always read 100%
+  ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
+
+- An address whose H3 cell falls outside the grid of its own
+  municipality is no longer dropped when the neighboring municipality is
+  requested in the same call. On Salvador and Lauro de Freitas this
+  recovers 4 of 1,502,282 addresses that two separate calls leave out
+  ([\#120](https://github.com/pedreirajr/cnefetools/issues/120)).
 
 ## cnefetools 0.3.0
 
