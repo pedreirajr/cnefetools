@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_cnefe.R
 \name{read_cnefe}
 \alias{read_cnefe}
-\title{Read CNEFE data for a given municipality}
+\title{Read CNEFE data for one or more municipalities}
 \usage{
 read_cnefe(
   code_muni = NULL,
@@ -15,8 +15,9 @@ read_cnefe(
 )
 }
 \arguments{
-\item{code_muni}{Integer. Seven-digit IBGE municipality code. Omit it when
-reading a local file through \code{file}.}
+\item{code_muni}{Integer. One or more seven-digit IBGE municipality codes.
+Repeated codes are read only once. Omit it when reading a local file
+through \code{file}.}
 
 \item{year}{Integer. The CNEFE data year. Currently only 2022 is supported.
 Defaults to 2022.}
@@ -44,14 +45,14 @@ downloading. Accepts \code{.zip} as published by IBGE, \code{.csv}, \code{.csv.g
 }
 \value{
 If \code{output = "arrow"}, an \link[arrow:Table]{arrow::Table} containing all CNEFE records for
-the given municipality.
+the given municipalities.
 
 If \code{output = "sf"}, an \link[sf:st_as_sf]{sf} object with point geometry in
 EPSG:4674 (SIRGAS 2000), using the \code{LONGITUDE} and \code{LATITUDE} columns.
 }
 \description{
-Downloads and reads the CNEFE CSV file for a given
-IBGE municipality code, using the official IBGE FTP structure. The function
+Downloads and reads the CNEFE CSV file for one or more
+IBGE municipality codes, using the official IBGE FTP structure. The function
 relies on an internal index linking municipality codes to the corresponding
 ZIP URLs. Data are returned either as an Arrow \link[arrow:Table]{Table}
 (default) or as an \link[sf:st_as_sf]{sf} object with SIRGAS 2000 coordinates.
@@ -62,21 +63,41 @@ conversion and simply returns the Arrow table. When \code{output = "sf"}, the
 function converts the result to an \link[sf:st_as_sf]{sf} point object using the
 \code{LONGITUDE} and \code{LATITUDE} columns, with CRS EPSG:4674 (SIRGAS 2000),
 keeping these columns in the final object (\code{remove = FALSE}).
+
+When \code{code_muni} has several codes, each municipality is read on its own and
+the results are stacked into one table, in the order the codes were given.
+The \code{COD_MUNICIPIO} column tells the municipalities apart. A column that
+comes out with different types in different municipalities (for example,
+one left empty in a small municipality) is converted to a type that fits
+all of them before stacking.
 }
 \section{Caching}{
 
-When \code{cache = TRUE} (the default), the municipality is downloaded once and
+When \code{cache = TRUE} (the default), each municipality is downloaded once and
 kept as a gzipped CSV, so later calls, in this session or any other, reuse
 it instead of downloading again. The cache folder is \code{cache_dir} when given,
 otherwise the \code{CNEFETOOLS_CACHE_DIR} environment variable when set,
 otherwise \code{\link[tools:R_user_dir]{tools::R_user_dir()}} with \code{which = "cache"}.
 
-When \code{cache = FALSE}, the file is stored in a temporary location and
+When \code{cache = FALSE}, the files are stored in a temporary location and
 removed when the function exits.
 
 The cache is meant to be cleared (see \code{\link[=clear_cache_muni]{clear_cache_muni()}}). For a copy
 that stays put, use \code{\link[=cnefe_export]{cnefe_export()}}. The "Cache and exported copies"
 article on the package website covers both.
+}
+
+\section{Large requests}{
+
+Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table. With
+\code{verbose = TRUE}, it reports how much will be downloaded and how many
+addresses will be read. The whole table is held in memory, so a warning of
+class \code{cnefetools_large_request}, shown even with \code{verbose = FALSE}, flags a
+call that reads more than 10 million addresses with \code{output = "arrow"} (about
+2.6 GB of RAM), more than 3 million with \code{output = "sf"} (about 2 GB), or
+that downloads more than 1 GB. The call still runs. To silence the warning,
+wrap the call in \code{suppressWarnings(classes = "cnefetools_large_request")}.
 }
 
 \examples{
@@ -91,6 +112,9 @@ cnefe_local <- read_cnefe(file = path)
 
 # Read as an sf spatial object
 cnefe_sf <- read_cnefe(code_muni = 2929057, output = "sf", cache = FALSE)
+
+# Read two municipalities into one table
+cnefe_two <- read_cnefe(code_muni = c(2929057, 2919207), cache = FALSE)
 }
 
 }

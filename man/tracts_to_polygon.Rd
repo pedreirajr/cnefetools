@@ -135,6 +135,17 @@ it's an average over the allocated points, and two averages don't give the
 average of the pooled points. Use a vector of codes instead.
 }
 
+\subsection{Large requests}{
+
+Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table. With
+\code{verbose = TRUE}, it reports how much will be downloaded and how many
+addresses will be processed. A warning of class \code{cnefetools_large_request},
+shown even with \code{verbose = FALSE}, flags a call that processes more than 20 million addresses, or that
+downloads more than 1 GB. The census tract files are not counted in the download. The call still runs. To silence the warning,
+wrap the call in \code{suppressWarnings(classes = "cnefetools_large_request")}.
+}
+
 \subsection{Polygons at the edge of the region}{
 
 Under the default \code{scope = "muni"}, only the addresses and tracts of the

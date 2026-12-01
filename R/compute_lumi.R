@@ -77,8 +77,8 @@
 #'   option: it materializes the filtered address table in R memory, so its
 #'   footprint grows with the municipality, while DuckDB aggregates in a
 #'   streaming fashion and stays nearly flat. On São Paulo (5.7 million
-#'   addresses) the measured peak is about 8.4 GB under `"r"` against 0.6 GB
-#'   under `"duckdb"`, alongside being roughly 15 times slower.
+#'   addresses) the measured peak is about 8.7 GB under `"r"` against 0.7 GB
+#'   under `"duckdb"`, alongside being roughly 22 times slower.
 #'
 #'   If the constraint is memory rather than installability, keep the DuckDB
 #'   backend and cap it with the `cnefetools.duckdb_config` option instead. See
@@ -170,6 +170,16 @@
 #' municipality to `code_muni` changes them in every unit, not only near it. A
 #' call per municipality gives each of them a different P, so indices from such
 #' calls aren't comparable with one another, nor with a regional call.
+#'
+#' ## Large requests
+#'
+#' Before downloading anything, the function looks up the size of each
+#' municipality's file and its number of addresses in an internal table. With
+#' `verbose = TRUE`, it reports how much will be downloaded and how many
+#' addresses will be processed. A warning of class `cnefetools_large_request`,
+#' shown even with `verbose = FALSE`, flags a call that processes more than 20 million addresses (3 million under `backend = "r"`, which holds them in memory), or that
+#' downloads more than 1 GB. The call still runs. To silence the warning,
+#' wrap the call in `suppressWarnings(classes = "cnefetools_large_request")`.
 #'
 #' ## Border cells at the edge of the region
 #'
@@ -303,6 +313,18 @@ compute_lumi <- function(
     code_muni <- detected$code_muni
   }
   code_muni <- .normalize_code_munis(code_muni)
+
+  # Totals before anything is downloaded or read, with a warning when the call
+  # is large (#128)
+  .cnefe_check_request_size(
+    code_muni,
+    year = year,
+    cache = cache,
+    cache_dir = cache_dir,
+    verbose = verbose,
+    load = if (backend == "r") "r" else "duckdb",
+    neighbors = polygon_type == "hex" && scope$scope == "geom"
+  )
 
   # Get the appropriate index for the requested year
   cnefe_index <- .get_cnefe_index(year)

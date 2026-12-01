@@ -92,8 +92,8 @@ such as some restricted computing clusters. It is \strong{not} the lighter
 option: it materializes the filtered address table in R memory, so its
 footprint grows with the municipality, while DuckDB aggregates in a
 streaming fashion and stays nearly flat. On São Paulo (5.7 million
-addresses) the measured peak is about 9 GB under \code{"r"} against 0.7 GB
-under \code{"duckdb"}, alongside being roughly 13 times slower.
+addresses) the measured peak is about 8.8 GB under \code{"r"} against 0.7 GB
+under \code{"duckdb"}, alongside being roughly 22 times slower.
 
 If the constraint is memory rather than installability, keep the DuckDB
 backend and cap it with the \code{cnefetools.duckdb_config} option instead. See
@@ -149,6 +149,17 @@ but dropping the repeated rows (for example with \code{dplyr::distinct()}) loses
 one side of the border. Shares and indices shouldn't be averaged across
 municipalities. Compute them from the summed counts, or use \code{\link[=compute_lumi]{compute_lumi()}}
 with a vector of codes.
+}
+
+\subsection{Large requests}{
+
+Before downloading anything, the function looks up the size of each
+municipality's file and its number of addresses in an internal table. With
+\code{verbose = TRUE}, it reports how much will be downloaded and how many
+addresses will be processed. A warning of class \code{cnefetools_large_request},
+shown even with \code{verbose = FALSE}, flags a call that processes more than 20 million addresses (3 million under \code{backend = "r"}, which holds them in memory), or that
+downloads more than 1 GB. The call still runs. To silence the warning,
+wrap the call in \code{suppressWarnings(classes = "cnefetools_large_request")}.
 }
 
 \subsection{Border cells at the edge of the region}{

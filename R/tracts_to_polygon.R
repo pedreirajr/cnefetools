@@ -103,6 +103,16 @@
 #' it's an average over the allocated points, and two averages don't give the
 #' average of the pooled points. Use a vector of codes instead.
 #'
+#' ## Large requests
+#'
+#' Before downloading anything, the function looks up the size of each
+#' municipality's file and its number of addresses in an internal table. With
+#' `verbose = TRUE`, it reports how much will be downloaded and how many
+#' addresses will be processed. A warning of class `cnefetools_large_request`,
+#' shown even with `verbose = FALSE`, flags a call that processes more than 20 million addresses, or that
+#' downloads more than 1 GB. The census tract files are not counted in the download. The call still runs. To silence the warning,
+#' wrap the call in `suppressWarnings(classes = "cnefetools_large_request")`.
+#'
 #' ## Polygons at the edge of the region
 #'
 #' Under the default `scope = "muni"`, only the addresses and tracts of the
@@ -219,6 +229,18 @@ cnefe_index <- .get_cnefe_index(year)
     code_muni <- detected$code_muni
   }
   code_muni <- .normalize_code_munis(code_muni)
+
+  # Totals before anything is downloaded or read, with a warning when the call
+  # is large (#128)
+  .cnefe_check_request_size(
+    code_muni,
+    year = year,
+    cache = cache,
+    cache_dir = cache_dir,
+    verbose = verbose,
+    load = "duckdb",
+    neighbors = FALSE
+  )
 
   # helpers -------------------------------------------------------------------
 

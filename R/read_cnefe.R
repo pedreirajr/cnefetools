@@ -1,8 +1,8 @@
-#' Read CNEFE data for a given municipality
+#' Read CNEFE data for one or more municipalities
 #'
 #' @description
-#' Downloads and reads the CNEFE CSV file for a given
-#' IBGE municipality code, using the official IBGE FTP structure. The function
+#' Downloads and reads the CNEFE CSV file for one or more
+#' IBGE municipality codes, using the official IBGE FTP structure. The function
 #' relies on an internal index linking municipality codes to the corresponding
 #' ZIP URLs. Data are returned either as an Arrow [Table][arrow::Table]
 #' (default) or as an [sf][sf::st_as_sf] object with SIRGAS 2000 coordinates.
@@ -15,22 +15,41 @@
 #' `LONGITUDE` and `LATITUDE` columns, with CRS EPSG:4674 (SIRGAS 2000),
 #' keeping these columns in the final object (`remove = FALSE`).
 #'
+#' When `code_muni` has several codes, each municipality is read on its own and
+#' the results are stacked into one table, in the order the codes were given.
+#' The `COD_MUNICIPIO` column tells the municipalities apart. A column that
+#' comes out with different types in different municipalities (for example,
+#' one left empty in a small municipality) is converted to a type that fits
+#' all of them before stacking.
+#'
 #' @section Caching:
-#' When `cache = TRUE` (the default), the municipality is downloaded once and
+#' When `cache = TRUE` (the default), each municipality is downloaded once and
 #' kept as a gzipped CSV, so later calls, in this session or any other, reuse
 #' it instead of downloading again. The cache folder is `cache_dir` when given,
 #' otherwise the `CNEFETOOLS_CACHE_DIR` environment variable when set,
 #' otherwise [tools::R_user_dir()] with `which = "cache"`.
 #'
-#' When `cache = FALSE`, the file is stored in a temporary location and
+#' When `cache = FALSE`, the files are stored in a temporary location and
 #' removed when the function exits.
 #'
 #' The cache is meant to be cleared (see [clear_cache_muni()]). For a copy
 #' that stays put, use [cnefe_export()]. The "Cache and exported copies"
 #' article on the package website covers both.
 #'
-#' @param code_muni Integer. Seven-digit IBGE municipality code. Omit it when
-#'   reading a local file through `file`.
+#' @section Large requests:
+#' Before downloading anything, the function looks up the size of each
+#' municipality's file and its number of addresses in an internal table. With
+#' `verbose = TRUE`, it reports how much will be downloaded and how many
+#' addresses will be read. The whole table is held in memory, so a warning of
+#' class `cnefetools_large_request`, shown even with `verbose = FALSE`, flags a
+#' call that reads more than 10 million addresses with `output = "arrow"` (about
+#' 2.6 GB of RAM), more than 3 million with `output = "sf"` (about 2 GB), or
+#' that downloads more than 1 GB. The call still runs. To silence the warning,
+#' wrap the call in `suppressWarnings(classes = "cnefetools_large_request")`.
+#'
+#' @param code_muni Integer. One or more seven-digit IBGE municipality codes.
+#'   Repeated codes are read only once. Omit it when reading a local file
+#'   through `file`.
 #' @param year Integer. The CNEFE data year. Currently only 2022 is supported.
 #'   Defaults to 2022.
 #' @param verbose Logical; if `TRUE`, print informative messages about
@@ -52,7 +71,7 @@
 #'
 #' @return
 #' If `output = "arrow"`, an [arrow::Table] containing all CNEFE records for
-#' the given municipality.
+#' the given municipalities.
 #'
 #' If `output = "sf"`, an [sf][sf::st_as_sf] object with point geometry in
 #' EPSG:4674 (SIRGAS 2000), using the `LONGITUDE` and `LATITUDE` columns.
@@ -72,6 +91,9 @@
 #'
 #' # Read as an sf spatial object
 #' cnefe_sf <- read_cnefe(code_muni = 2929057, output = "sf", cache = FALSE)
+#'
+#' # Read two municipalities into one table
+#' cnefe_two <- read_cnefe(code_muni = c(2929057, 2919207), cache = FALSE)
 #' }
 #'
 #' @export
@@ -110,48 +132,49 @@ read_cnefe <- function(
     return(.cnefe_finalise_output(tab, output = output, verbose = verbose))
   }
 
-  code_muni <- .normalize_code_muni(code_muni)
+  code_muni <- .normalize_code_munis(code_muni)
   year <- .validate_year(year)
+
+  # Totals before anything is downloaded or read, with a warning when the call
+  # is large (#128)
+  .cnefe_check_request_size(
+    code_muni,
+    year = year,
+    cache = cache,
+    cache_dir = cache_dir,
+    verbose = verbose,
+    load = output,
+    neighbors = FALSE
+  )
 
   # Get the appropriate index for the requested year
   cnefe_index <- .get_cnefe_index(year)
 
   if (verbose) {
-    cli::cli_alert_info("Processing municipality code {.val {code_muni}}")
+    cli::cli_alert_info("Processing municipality code{cli::qty(length(code_muni))}{?s} {.val {code_muni}}")
   }
 
-  # Ensure the data file exists (cached or temporary) and is valid
-  zip_info <- .cnefe_ensure_zip(
-    code_muni = code_muni,
+  # Retrieve every file first (cached or temporary). Each uncached file gets
+  # its cleanup registered on this frame as soon as it exists, so a failure on
+  # a later municipality still removes the earlier ones.
+  zip_infos <- .cnefe_ensure_zips(
+    code_munis = code_muni,
     index = cnefe_index,
     cache = cache,
     cache_dir = cache_dir,
     year = year,
     verbose = verbose,
-    retry_timeouts = c(300L, 600L, 1800L)
-  )
-
-  zip_path <- zip_info$zip_path
-  cleanup_zip <- isTRUE(zip_info$cleanup_zip)
-
-  # Temporary directory to extract the CSV
-  tmp_dir <- tempfile("cnefe_unzip_")
-  dir.create(tmp_dir, recursive = TRUE, showWarnings = FALSE)
-
-  on.exit(
-    {
-      if (cleanup_zip && file.exists(zip_path)) {
-        unlink(zip_path)
-      }
-      if (dir.exists(tmp_dir)) unlink(tmp_dir, recursive = TRUE)
-    },
-    add = TRUE
+    retry_timeouts = c(300L, 600L, 1800L),
+    envir = environment()
   )
 
   # The cache holds a gzipped CSV, which is read directly. A path written by an
   # older version of the package may still be a ZIP, and .cnefe_read_local()
   # handles both.
-  tab <- .cnefe_read_local(zip_path, verbose = verbose)
+  tabs <- lapply(zip_infos, function(info) {
+    .cnefe_read_local(info$zip_path, verbose = verbose)
+  })
+  tab <- .cnefe_bind_tables(tabs)
 
   if (verbose) {
     cli::cli_progress_done()
@@ -159,6 +182,82 @@ read_cnefe <- function(
   }
 
   return(.cnefe_finalise_output(tab, output = output, verbose = verbose))
+}
+
+
+#' Stack the CNEFE tables of several municipalities
+#'
+#' Each file is read on its own, so Arrow infers the column types per
+#' municipality, and they don't always agree: a column that is empty in a small
+#' municipality comes out as `null` while it is `string` elsewhere (#126). Each
+#' column with more than one type is cast to a type that fits all of them
+#' (see [.cnefe_common_type()]) before the tables are concatenated.
+#'
+#' @param tabs List of Arrow tables, one per municipality.
+#'
+#' @return One Arrow table. A single table is returned untouched.
+#'
+#' @keywords internal
+#' @noRd
+.cnefe_bind_tables <- function(tabs) {
+  if (length(tabs) == 1L) {
+    return(tabs[[1L]])
+  }
+
+  cols <- tabs[[1L]]$schema$names
+  same_cols <- vapply(tabs, function(t) identical(t$schema$names, cols), logical(1))
+  if (!all(same_cols)) {
+    cli::cli_abort(c(
+      "The CNEFE files of these municipalities don't have the same columns.",
+      "i" = "Read them one at a time to see where they differ."
+    ))
+  }
+
+  for (col in cols) {
+    types <- lapply(tabs, function(t) t$schema$GetFieldByName(col)$type)
+    target <- .cnefe_common_type(types)
+    for (i in seq_along(tabs)) {
+      if (!types[[i]]$Equals(target)) {
+        tabs[[i]][[col]] <- tabs[[i]][[col]]$cast(target)
+      }
+    }
+  }
+
+  do.call(arrow::concat_tables, tabs)
+}
+
+
+#' A column type that fits every municipality
+#'
+#' `null` (a column with no values) gives way to any other type. Among the rest,
+#' integers widen to `int64`, a mix of integers and doubles becomes `double`,
+#' and anything else falls back to `string`, which every type can be cast to.
+#'
+#' @param types List of Arrow data types, one per table.
+#'
+#' @return An Arrow data type.
+#'
+#' @keywords internal
+#' @noRd
+.cnefe_common_type <- function(types) {
+  ids <- vapply(types, function(x) x$ToString(), character(1))
+  kept <- unique(ids[ids != "null"])
+
+  if (length(kept) == 0L) {
+    return(types[[1L]])
+  }
+  if (length(kept) == 1L) {
+    return(types[[match(kept, ids)]])
+  }
+
+  ints <- c("int8", "int16", "int32", "int64", "uint8", "uint16", "uint32")
+  if (all(kept %in% ints)) {
+    return(arrow::int64())
+  }
+  if (all(kept %in% c(ints, "float", "double"))) {
+    return(arrow::float64())
+  }
+  arrow::utf8()
 }
 
 
