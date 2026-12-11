@@ -63,7 +63,7 @@ knitr::opts_chunk$set(
 library(cnefetools)
 
 # Patch distill so that an explicit `last_name:` in the YAML author block
-# takes precedence over the default behaviour of splitting `name` on spaces
+# takes precedence over the default behavior of splitting `name` on spaces
 # and using the last word (which would produce "Junior" instead of
 # "Pedreira Junior").
 local({
@@ -100,8 +100,8 @@ cfmt <- function(x) {
 # Introduction
 
 Address-level data are a fundamental resource for urban and regional
-analysis. They enable fine-grained characterisation of land use,
-population distribution, and the spatial organisation of economic and
+analysis. They enable fine-grained characterization of land use,
+population distribution, and the spatial organization of economic and
 social activities. Unlike parcel boundaries or building footprints,
 which often require proprietary sources, geocoded address registers are
 administrative by-products of census enumeration, making them publicly
@@ -128,7 +128,7 @@ from this dataset are often unable to leverage it without considerable
 ad-hoc effort.
 
 The \CRANpkg{cnefetools} package addresses this gap. It provides a
-unified interface for downloading, caching, and analysing CNEFE data
+unified interface for downloading, caching, and analyzing CNEFE data
 directly from R, with four principal capabilities:
 
 1.  **Data access**: download and read CNEFE data for any municipality,
@@ -175,11 +175,11 @@ advantage grows with dataset size and exceeds twentyfold on São Paulo,
 where its peak memory is also more than twelve times smaller (see
 Section 5 for benchmarks).
 
-This paper is organised as follows. Section 2 describes the CNEFE
+This paper is organized as follows. Section 2 describes the CNEFE
 dataset and its distribution. Section 3 presents the architectural
 decisions underpinning \CRANpkg{cnefetools}. Section 4 describes each
 exported function in detail. Section 5 reports performance benchmarks.
-Section 6 summarises contributions and discusses future directions.
+Section 6 summarizes contributions and discusses future directions.
 
 # The CNEFE dataset
 
@@ -253,7 +253,7 @@ Hemisphere. The consolidated dataset
 comprises 111.1 million geographic records, of which 98.95% were
 validated as spatially coherent. More than 110.7 million records
 (99.68%) were geocoded at the address level: 93.8% from original field
-coordinates, 5.5% with standardised corrections (e.g., apartment units
+coordinates, 5.5% with standardized corrections (e.g., apartment units
 sharing the same street number), and 0.7% estimated via spatial
 interpolation.
 
@@ -271,7 +271,7 @@ million (3.2%).
 
 The data are distributed by IBGE via an FTP server at
 <https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/>.
-Files are organised hierarchically by Federative Unit/state (UF) and
+Files are organized hierarchically by Federative Unit/state (UF) and
 municipality. Each municipality's data are stored as a
 semicolon-delimited CSV file compressed inside a ZIP archive.
 
@@ -322,7 +322,7 @@ each of Brazil's 5,570 seven-digit IBGE municipality codes to its
 corresponding CNEFE ZIP download URL. This index was constructed from
 the FTP directory listing at the time of package release. The index also
 records the municipality name and the UF, enabling
-informative error messages when an unrecognised code is provided.
+informative error messages when an unrecognized code is provided.
 Municipality codes are validated and normalized by an internal helper,
 which accepts integer, character, and numeric inputs and checks that the
 code is a seven-digit IBGE code present in the index.
@@ -384,7 +384,7 @@ For workflows that need the data outside this transient cache,
 choosing, and the `file` argument of `read_cnefe()` reads such a copy
 back without any download (see "Utility functions" in Section 4).
 Together they let a user
-keep an optimised copy on whichever disk suits them, and they also make
+keep an optimized copy on whichever disk suits them, and they also make
 ingestion independent of the download path, which matters if access to
 the upstream server ever changes.
 
@@ -511,7 +511,7 @@ cnefe_sf <- read_cnefe(
 ```
 
 The `output = "arrow"` default (an `arrow::Table`) is preferred for
-large municipalities because it avoids materialising the full data frame
+large municipalities because it avoids materializing the full data frame
 in memory. The table can be filtered and projected using \CRANpkg{dplyr}
 verbs applied to Arrow tables before conversion to a data frame. The
 `output = "sf"` option converts the Arrow table to a data frame, coerces
@@ -541,7 +541,7 @@ informative progress messages. Figure \@ref(fig:fig-read-cnefe) maps the
 educational establishment addresses for Lauro de Freitas which was
 previously read in `cnefe_sf`.
 
-```{r fig-read-cnefe, echo=FALSE, eval=TRUE, cache=TRUE, fig.cap="Educational establishment addresses geocoded in Lauro de Freitas, Bahia.", fig.alt="Map of Lauro de Freitas municipality showing educational establishment address points as blue dots distributed across the urban area, with the municipal boundary outlined in black on a light grey background.", fig.width=6, fig.height=5, out.width="100%"}
+```{r fig-read-cnefe, echo=FALSE, eval=TRUE, cache=TRUE, fig.cap="Educational establishment addresses geocoded in Lauro de Freitas, Bahia.", fig.alt="Map of Lauro de Freitas municipality showing educational establishment address points as blue dots distributed across the urban area, with the municipal boundary outlined in black on a light gray background.", fig.width=6, fig.height=5, out.width="100%"}
 library(geobr)
 library(ggplot2)
 library(sf)
@@ -639,7 +639,7 @@ CRS, or `crs_output` if specified) when one is given. Figure
 \@ref(fig:fig-counts) illustrates both modes for Lauro de Freitas at H3
 resolution 8 and at the neighborhood level.
 
-```{r fig-counts, echo=FALSE, eval=TRUE, cache=TRUE, fig.cap=paste0("Private household address counts (", cfmt("addr_type1"), ") aggregated to H3 hexagons at resolution~8 (left) and to neighborhoods (right) for Lauro de Freitas, Bahia."), fig.alt="Two side-by-side choropleth maps of Lauro de Freitas. The left map shows private household address counts aggregated to H3 hexagons at resolution 8; the right map shows the same counts aggregated to neighborhoods. Both maps use a green-to-yellow colour scale where darker green indicates lower counts and bright yellow indicates higher counts.", fig.width=10, fig.height=5, out.width="100%"}
+```{r fig-counts, echo=FALSE, eval=TRUE, cache=TRUE, fig.cap=paste0("Private household address counts (", cfmt("addr_type1"), ") aggregated to H3 hexagons at resolution~8 (left) and to neighborhoods (right) for Lauro de Freitas, Bahia."), fig.alt="Two side-by-side choropleth maps of Lauro de Freitas. The left map shows private household address counts aggregated to H3 hexagons at resolution 8; the right map shows the same counts aggregated to neighborhoods. Both maps use a green-to-yellow color scale where darker green indicates lower counts and bright yellow indicates higher counts.", fig.width=10, fig.height=5, out.width="100%"}
 library(geobr)
 library(ggplot2)
 library(sf)
@@ -709,7 +709,7 @@ type 7 (under construction or renovation). The citywide residential share $P$ is
 computed in the same way over the whole municipality, and it is used by
 the Balance Index and by the BGBI.
 
-Table \@ref(tab:lumi-table) summarises the six indices computed by
+Table \@ref(tab:lumi-table) summarizes the six indices computed by
 `compute_lumi()`, together with the residential share $p_i$ on which
 they are based, which is also returned. Further methodological details on these indices can be
 found in @song2013, @massey2001, @pedreirajr2025 and
@@ -902,7 +902,7 @@ censitário*) is the basic territorial unit of census collection and of
 this particular dissemination product. For many applications, however,
 the desired spatial unit differs from census tracts, as researchers may
 want data on a regular H3 grid for comparative analyses, or on custom
-polygons such as traffic zones for transportation modelling or health
+polygons such as traffic zones for transportation modeling or health
 districts for public health management. For this purpose,
 \CRANpkg{cnefetools} addresses this need with `tracts_to_h3()` and `tracts_to_polygon()`, 
 which perform dasymetric interpolation [@mennis2003] from census tract aggregates 
@@ -921,7 +921,7 @@ of a latent Gaussian random field, `fit_spm()` estimates the field
 parameters from the source data, and `predict_spm()` aggregates
 predicted field values over target polygons or point locations, returning
 point estimates alongside prediction uncertainty. The redistribution is driven 
-entirely by the modelled spatial correlation structure and no ancillary data are
+entirely by the modeled spatial correlation structure and no ancillary data are
 used.
 
 \CRANpkg{populR} [@batsaris2023] is the closest in spirit to
@@ -985,7 +985,7 @@ knitr::kable(
 
 The entire computation pipeline runs within an in-memory DuckDB instance
 and proceeds in six steps, with all heavy operations remaining inside
-DuckDB until the final aggregated result is materialised in R, followed
+DuckDB until the final aggregated result is materialized in R, followed
 by a diagnostic report:
 
 1.  **DuckDB setup**: an in-memory DuckDB database is opened and the
@@ -997,7 +997,7 @@ by a diagnostic report:
 
 2.  **Census tract geometry**: the tracts of the requested
     municipalities, read from the state asset as described in Section 3,
-    are registered as a DuckDB `VIEW` and immediately materialised into a persistent
+    are registered as a DuckDB `VIEW` and immediately materialized into a persistent
     in-memory `TABLE`. A spatial R-tree index (`USING RTREE`) is built
     on the tract geometry column to accelerate the subsequent
     point-in-polygon join.
@@ -1006,7 +1006,7 @@ by a diagnostic report:
     straight out of the cached gzipped file, without extracting it to
     disk and without an extension to mediate the read. Only
     rows with `COD_ESPECIE` $\in \{1, 2\}$ (private and collective
-    dwellings) and non-null coordinates are retained and materialised
+    dwellings) and non-null coordinates are retained and materialized
     into a second in-memory `TABLE`.
 
 4.  **Spatial join and allocation**: an inner `ST_Within` join matches
@@ -1017,7 +1017,7 @@ by a diagnostic report:
     H3 cell indices are assigned in the same step via
     `h3_latlng_to_cell_string(lat, lon, resolution)`. All intermediate
     results remain inside DuckDB with no transfer to R at this stage.
-    Table \@ref(tab:tab-alloc) summarises the allocation rule for each
+    Table \@ref(tab:tab-alloc) summarizes the allocation rule for each
     variable group.
 
 5.  **Aggregation**: the `cnefe_alloc` view is grouped by target spatial
@@ -1027,7 +1027,7 @@ by a diagnostic report:
     eligible points per cell). This produces a compact result table with
     one row per non-empty target unit.
 
-6.  **Materialisation and output**: the aggregated result is pulled into
+6.  **Materialization and output**: the aggregated result is pulled into
     R with a single `dbGetQuery()` call. For `tracts_to_h3()`, the
     complete H3 grid for the municipalities in `code_muni` is built in R
     via \CRANpkg{h3jsr} (including border hexagons recovered via a
@@ -1135,7 +1135,7 @@ Figure \@ref(fig:fig-pop) shows dasymetric estimates of
 private-household population (`pop_ph`) for Lauro de Freitas at H3
 resolution 8 and at the neighborhood level.
 
-```{r fig-pop, echo=FALSE, eval=TRUE, cache=TRUE, fig.cap=paste0("Dasymetric estimates of private-household population (", cfmt("pop_ph"), ") for Lauro de Freitas, Bahia, interpolated from 2022 census tract totals to H3 hexagons at resolution~8 (left) and to neighborhoods (right) using CNEFE dwelling points as ancillary data."), fig.alt="Two side-by-side choropleth maps of Lauro de Freitas showing dasymetric estimates of private-household population. The left map shows estimates on H3 hexagons at resolution 8 and the right map shows estimates on neighborhoods. Both use a green-to-yellow colour scale where brighter yellow indicates higher population counts.", fig.width=10, fig.height=5, out.width="100%"}
+```{r fig-pop, echo=FALSE, eval=TRUE, cache=TRUE, fig.cap=paste0("Dasymetric estimates of private-household population (", cfmt("pop_ph"), ") for Lauro de Freitas, Bahia, interpolated from 2022 census tract totals to H3 hexagons at resolution~8 (left) and to neighborhoods (right) using CNEFE dwelling points as ancillary data."), fig.alt="Two side-by-side choropleth maps of Lauro de Freitas showing dasymetric estimates of private-household population. The left map shows estimates on H3 hexagons at resolution 8 and the right map shows estimates on neighborhoods. Both use a green-to-yellow color scale where brighter yellow indicates higher population counts.", fig.width=10, fig.height=5, out.width="100%"}
 library(geobr)
 library(ggplot2)
 library(sf)
@@ -1376,10 +1376,10 @@ The DuckDB backend derives its performance advantage from three sources:
     process, eliminating the overhead of client–server communication.
 2.  **Streaming aggregation**: DuckDB decompresses the cached gzipped
     CSV natively, with no extension involved, and aggregates as it
-    scans, so the full address table is never materialised. For São
+    scans, so the full address table is never materialized. For São
     Paulo, this is the difference between holding roughly 5.7 million
     addresses in memory and holding only the running group totals.
-3.  **Vectorised query execution**: DuckDB uses a columnar engine with
+3.  **Vectorized query execution**: DuckDB uses a columnar engine with
     SIMD-accelerated operations, making aggregation and joins over tens
     of millions of rows substantially faster than row-oriented R
     operations.
@@ -1438,7 +1438,7 @@ comparison, and it runs opposite to the intuition that an in-process
 analytical database is the memory-hungry option. DuckDB stays nearly
 flat across a 28-fold increase in input, rising only from 0.42 GB on
 Vitória da Conquista-BA to 0.68 GB on São Paulo-SP, because it streams
-and aggregates rather than materialising the address table. The pure-R
+and aggregates rather than materializing the address table. The pure-R
 backend holds the filtered table in R memory, so its footprint scales
 with the input and reaches 8.63 GB on São Paulo-SP, 12.7 times the
 DuckDB figure.
@@ -1560,7 +1560,7 @@ has been downloaded once keeps working without a connection. The terms
 of access may also change, since publishing individual geocoded address
 points for a whole country is unusually granular for a national
 statistical product, and a future review could put the CNEFE behind authentication,
-aggregation or a licence, which no caching strategy can mitigate. What
+aggregation or a license, which no caching strategy can mitigate. What
 the package offers against that risk is that `read_cnefe(file = ...)`
 reads a file obtained through another channel without going through the
 download, although the analytical functions still retrieve their data
