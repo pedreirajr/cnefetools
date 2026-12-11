@@ -23,10 +23,14 @@ page 12.
 While checking the proof we noticed that a few phrases in the numbered list
 describing the interpolation pipeline no longer match the code of the
 published package, because they were written before the support for several
-municipalities and the `scope` argument were added. We know that the proof
-stage doesn't allow substantive changes, so we're only asking whether these
-word-level fixes could be accepted. They add no new content. If not, we
-understand and the text can stay as it is.
+municipalities and the `scope` argument were added. This was an oversight on
+our part in the final round of revisions, when the text was updated for these
+changes but a few details weren't fully carried over. Since the list documents
+how the functions work, we think it's important that the final version gets
+them right. We know that the proof stage doesn't allow substantive changes, so
+we're only asking whether the minimal changes below could be accepted. They
+replace a few words and add no new content. If not, we understand and the
+text can stay as it is.
 
 2. Step 2: "the tracts of the requested municipalities" → "the tracts of the
    municipalities given by `code_muni` and `scope` (Table 5)"
