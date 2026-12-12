@@ -356,9 +356,6 @@ display: none;
 <h1>Corrections to the proof of RJ-2026-071</h1>
 <p>cnefetools: Access and Analysis of Brazilian CNEFE Address Data in R
 (Jorge Ubirajara Pedreira Junior and Bruno Henrique Mioto Stabile)</p>
-<p>Page numbers refer to the proof PDF. Items 2 to 6 are also marked in
-<code>RJ-2026-071-proof-annotated.pdf</code> (struck-through text with
-the replacement in the right margin).</p>
 <div id="production-error" class="section level2">
 <h2>Production error</h2>
 <ol style="list-style-type: decimal">
@@ -371,53 +368,6 @@ should read “Pedreira Junior &amp; Stabile”, with this author field:</p>
 <pre class="bibtex"><code>author = {Pedreira Junior, Jorge Ubirajara and Stabile, Bruno Henrique Mioto},</code></pre>
 <p>The PDF and the in-text citations (“Pedreira Junior et al.”) are
 correct.</p></li>
-</ol>
-</div>
-<div id="requested-factual-corrections-page-12-section-4.4" class="section level2">
-<h2>Requested factual corrections (page 12, Section 4.4)</h2>
-<p>The numbered list that describes the interpolation pipeline was
-written before the multi-municipality support and the <code>scope</code>
-argument were added, and a few phrases no longer match the code of the
-published package (cnefetools 0.4.0). This was an oversight on our part
-in the final round of revisions, when the text was updated for these
-changes but a few details weren’t fully carried over. Since the list
-documents how the functions work, we think it’s important that the final
-version gets them right, so we ask, if possible, for the minimal changes
-below. They replace a few words and add no new content. If they go
-beyond what the proof stage allows, we understand and the text can stay
-as it is.</p>
-<ol start="2" style="list-style-type: decimal">
-<li><p><strong>Step 2 (Census tract geometry), line 1.</strong> Current:
-“the tracts of the requested municipalities, read from the state asset
-…” Corrected: “the tracts of the municipalities given by
-<code>code_muni</code> and <code>scope</code> (Table 5), read from the
-state asset …” Reason: with <code>scope = &quot;geom&quot;</code>, the tracts of
-neighboring municipalities are also read (as Table 5 already
-states).</p></li>
-<li><p><strong>Step 4 (Spatial join and allocation), lines 1–2.</strong>
-Current: “… matches each dwelling point to its enclosing census tract.”
-Corrected: “… matches each dwelling point to its enclosing census tract
-within its own municipality.” Reason: with several municipalities, a
-point is kept only with the tracts of its own municipality.</p></li>
-<li><p><strong>Step 5 (Aggregation), lines 1–2.</strong> Current:
-“grouped by target spatial unit (H3 cell or polygon identifier).”
-Corrected: “grouped by target spatial unit (H3 cell, or polygon
-identifier after a second <code>ST_Within</code> join of the points to
-the user-supplied polygons).” Reason: the join of the points to the user
-polygons runs in DuckDB, and the list did not mention it.</p></li>
-<li><p><strong>Step 6 (Materialization and output), last
-sentence.</strong> Current: “For <code>tracts_to_polygon()</code>, the
-user-supplied <code>sf</code> polygons are the join target.” Corrected:
-“For <code>tracts_to_polygon()</code>, the result is joined back to the
-user-supplied <code>sf</code> polygons.” Reason: follows from item 4.
-The step in R only attaches the aggregated values to the
-polygons.</p></li>
-<li><p><strong>Step 7 (Diagnostics), last sentence.</strong> Current:
-“Stage 2 reports the share of allocated CNEFE points that fall within at
-least one target spatial unit.” Corrected: “Stage 2 reports the share of
-allocated CNEFE points that fall within the H3 grid or within at least
-one of the polygons.” Reason: for H3 the report now measures the points
-inside the grid built from <code>code_muni</code>.</p></li>
 </ol>
 </div>
 <div id="copyediting" class="section level2">
