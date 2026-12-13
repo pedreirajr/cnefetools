@@ -18,6 +18,9 @@ The PDF and the in-text citations are correct.
 We accept all the copyediting changes. Author details, affiliations, figures,
 tables and references are otherwise correct.
 
+Finally, could you let us know roughly when the article is expected to appear
+on the R Journal website?
+
 Best regards,
 
 Jorge Ubirajara Pedreira Junior
