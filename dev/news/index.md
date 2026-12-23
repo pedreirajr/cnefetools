@@ -2,6 +2,25 @@
 
 ## cnefetools (development version)
 
+### New features
+
+- [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
+  gains `extra_counts`, which adds counts by dwelling type, address
+  problems (no number, no street name, no complement), number of
+  establishments at the address, use and size of buildings under
+  construction, and geocoding level. The default output doesn’t change
+  ([\#134](https://github.com/pedreirajr/cnefetools/issues/134)).
+
+### Documentation
+
+- The docs of
+  [`cnefe_counts()`](https://pedreirajr.github.io/cnefetools/dev/reference/cnefe_counts.md)
+  and
+  [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md)
+  now explain that CNEFE lists dwellings one per unit, while a single
+  record can stand for several establishments
+  ([\#133](https://github.com/pedreirajr/cnefetools/issues/133)).
+
 ## cnefetools 0.4.0
 
 CRAN release: 2026-12-01

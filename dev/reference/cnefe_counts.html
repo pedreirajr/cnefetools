@@ -13,7 +13,7 @@ addr_type8."><meta property="og:image" content="https://pedreirajr.github.io/cne
 
     <a class="navbar-brand me-2" href="../index.html">cnefetools</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,8 @@ polygons), and returns per-unit counts of <code>COD_ESPECIE</code> as <code>addr
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cache <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cache_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"duckdb"</span>, <span class="st">"r"</span><span class="op">)</span></span>
+<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"duckdb"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  extra_counts <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -178,12 +179,23 @@ backend and cap it with the <code>cnefetools.duckdb_config</code> option instead
 <a href="https://pedreirajr.github.io/cnefetools/articles/bench_duckdb.html">https://pedreirajr.github.io/cnefetools/articles/bench_duckdb.html</a> for
 the measurements.</p></dd>
 
+
+<dt id="arg-extra-counts">extra_counts<a class="anchor" aria-label="anchor" href="#arg-extra-counts"></a></dt>
+<dd><p>Character vector or <code>NULL</code> (default). Additional counts to
+return next to <code>addr_type1</code> to <code>addr_type8</code>. One or more of
+<code>"dwelling_type"</code>, <code>"unnumbered"</code>, <code>"unnamed_street"</code>,
+<code>"unnumbered_unnamed_street"</code>, <code>"unnumbered_no_complement"</code>,
+<code>"multi_estab"</code>, <code>"construction_use"</code>, <code>"construction_units"</code> and
+<code>"geocode_level"</code>. The section "Extra counts" lists the columns of each one.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">sf::sf</a></code> object containing:</p><ul><li><p><code>id_hex</code> (when <code>polygon</code> is <code>NULL</code>): H3 cell identifier</p></li>
 <li><p>Original columns from <code>polygon</code> (when <code>polygon</code> is supplied)</p></li>
-<li><p><code>addr_type1</code> ... <code>addr_type8</code>: counts per address type</p></li>
+<li><p><code>addr_type1</code> ... <code>addr_type8</code>: number of CNEFE records per address type (see
+"What one record means")</p></li>
+<li><p>The columns of <code>extra_counts</code>, in the order requested (see "Extra counts")</p></li>
 <li><p><code>geometry</code>: polygon geometry</p></li>
 </ul><p>When <code>polygon</code> is supplied, the output CRS matches the original <code>polygon</code> CRS
 (or <code>crs_output</code> if specified).</p>
@@ -200,6 +212,89 @@ the measurements.</p></dd>
 <li><p><code>addr_type8</code>: Religious establishment (Estabelecimento religioso)</p></li>
 </ul><p>All eight types are reported. In particular, <code>addr_type7</code> is retained here,
 whereas <code><a href="compute_lumi.html">compute_lumi()</a></code> excludes it when computing land-use mix indices.</p><div class="section">
+<h3 id="what-one-record-means">What one record means<a class="anchor" aria-label="anchor" href="#what-one-record-means"></a></h3>
+
+
+<p>Each CNEFE record is one address type at one address, and the address
+includes the complement (such as apartment, store or room). Private
+households are listed one per unit, so a building with 40 apartments adds 40
+to <code>addr_type1</code>.</p>
+<p>Establishments aren't always listed one by one. Some shopping malls and
+office buildings have a record for each store or office, while others have a
+single record for all of them. The columns <code>addr_type3</code>, <code>addr_type4</code>,
+<code>addr_type5</code>, <code>addr_type6</code> and <code>addr_type8</code> are therefore numbers of records,
+and can be lower than the number of establishments. The same happens with
+buildings under construction (<code>addr_type7</code>), where a single record can stand
+for several units.</p>
+<p>CNEFE flags the records that stand for more than one establishment or unit.
+Use <code>extra_counts = "multi_estab"</code> or <code>"construction_units"</code> to count them.</p>
+</div>
+
+<div class="section">
+<h3 id="extra-counts">Extra counts<a class="anchor" aria-label="anchor" href="#extra-counts"></a></h3>
+
+
+<p>Each value of <code>extra_counts</code> adds the columns below. Every column is a number
+of CNEFE records.</p>
+<p><code>"dwelling_type"</code> splits the private households (<code>addr_type1</code>):</p><ul><li><p><code>dw_house</code>: house</p></li>
+<li><p><code>dw_house_condo</code>: house in a closed street (<em>vila</em>) or in a condominium.
+Apartments in condominiums are in <code>dw_apart</code></p></li>
+<li><p><code>dw_apart</code>: apartment</p></li>
+<li><p><code>dw_other</code>: other</p></li>
+</ul><p>Four values describe problems in the address itself. Each one adds eight
+columns, and the final digit is the address type, as in <code>addr_type1</code> to
+<code>addr_type8</code>:</p><ul><li><p><code>"unnumbered"</code> (<code>no_num1</code> to <code>no_num8</code>): addresses without a number</p></li>
+<li><p><code>"unnamed_street"</code> (<code>no_name1</code> to <code>no_name8</code>): addresses on a street without
+a name, which IBGE records as "Sem Denominação"</p></li>
+<li><p><code>"unnumbered_unnamed_street"</code> (<code>no_numnam1</code> to <code>no_numnam8</code>): addresses with
+neither a number nor a street name</p></li>
+<li><p><code>"unnumbered_no_complement"</code> (<code>no_numcpl1</code> to <code>no_numcpl8</code>): addresses
+without a number and without a complement, which is any extra detail such as
+block, lot, building or apartment</p></li>
+</ul><p><code>"multi_estab"</code> splits the establishments (<code>addr_type3</code>, <code>addr_type4</code>,
+<code>addr_type5</code>, <code>addr_type6</code> and <code>addr_type8</code> together) by how many share the
+address. CNEFE only gives ranges, so the number of establishments can't be
+computed from them:</p><ul><li><p><code>est_single</code>: a single establishment</p></li>
+<li><p><code>est_2to10</code>: 2 to 10</p></li>
+<li><p><code>est_over10</code>: more than 10</p></li>
+<li><p><code>est_unk</code>: more than one, but the number is unknown</p></li>
+<li><p><code>est_miss</code>: not informed</p></li>
+</ul><p><code>"construction_use"</code> splits the buildings under construction or renovation
+(<code>addr_type7</code>) by intended use:</p><ul><li><p><code>constr_resid</code>: residential</p></li>
+<li><p><code>constr_nonres</code>: non-residential</p></li>
+<li><p><code>constr_mixed</code>: mixed</p></li>
+<li><p><code>constr_undet</code>: undetermined</p></li>
+<li><p><code>constr_use_miss</code>: not informed</p></li>
+</ul><p><code>"construction_units"</code> splits the same buildings by the number of units:</p><ul><li><p><code>constr_units_single</code>: a single unit</p></li>
+<li><p><code>constr_units_2to10</code>: 2 to 10</p></li>
+<li><p><code>constr_units_over10</code>: more than 10</p></li>
+<li><p><code>constr_units_unk</code>: more than one, but the number is unknown</p></li>
+<li><p><code>constr_units_miss</code>: not informed</p></li>
+</ul><p><code>"geocode_level"</code> (<code>geo_level1</code> to <code>geo_level6</code>) splits all the records by the
+precision of their coordinates. Levels 1 to 3 refer to the address itself.
+Levels 4 to 6 place several addresses on the same point, which stands for the
+block face, the locality or the census tract. See <code><a href="cnefe_dictionary.html">cnefe_dictionary()</a></code> for
+the definition of each level.</p>
+</div>
+
+<div class="section">
+<h3 id="reading-the-counts-of-address-problems">Reading the counts of address problems<a class="anchor" aria-label="anchor" href="#reading-the-counts-of-address-problems"></a></h3>
+
+
+<p>IBGE reports addresses without a number and addresses on unnamed streets as
+signs that the municipality hasn't formalized the address. The columns only
+count what CNEFE records, and they don't measure informality directly.</p>
+<p>The share of unnumbered addresses also depends on how each city assigns
+addresses. It's 97% in Brasília and 68% in Goiânia, where addresses are based
+on blocks and lots, so compare cities with care. In places like these,
+<code>"unnumbered_no_complement"</code> is more useful, because it shows where the
+published text isn't enough to find the address.</p>
+<p>The four groups overlap and shouldn't be added up. For each address type, the
+number of addresses missing a number, a street name or both is
+<code>no_num + no_name - no_numnam</code>.</p>
+</div>
+
+<div class="section">
 <h3 id="several-municipalities">Several municipalities<a class="anchor" aria-label="anchor" href="#several-municipalities"></a></h3>
 
 
@@ -292,19 +387,19 @@ the polygons belong to, which is faster.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 municipality: <span style="font-weight: bold;">less than 1 MB</span> to download and about <span style="font-weight: bold;">9,354</span> addresses to</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   process.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/3: Building full H3 grid over the municipal boundaries...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/3 (H3 grid built) <span style="color: #B2B2B2;">[4.6s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/3 (H3 grid built) <span style="color: #B2B2B2;">[4.8s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[40ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[45ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
 </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/3 (CNEFE data ready) <span style="color: #B2B2B2;">[2.1s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/3 (CNEFE data ready) <span style="color: #B2B2B2;">[1.2s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 3/3: Counting address species per hexagon...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/3 (Addresses counted) <span style="color: #B2B2B2;">[323ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/3 (Addresses counted) <span style="color: #B2B2B2;">[390ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Several municipalities in one call: one grid over their union, with no cell</span></span></span>
@@ -313,7 +408,7 @@ the polygons belong to, which is faster.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 2 municipalities: <span style="font-weight: bold;">55 MB</span> to download and about <span style="font-weight: bold;">1.5 million</span> addresses to</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   process.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/3: Building full H3 grid over the municipal boundaries...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/3 (H3 grid built) <span style="color: #B2B2B2;">[2.3s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/3 (H3 grid built) <span style="color: #B2B2B2;">[1.9s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Municipality 1 of 2: <span style="color: #0000BB;">2927408</span></span>
@@ -321,7 +416,7 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[6.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[7.6s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
 </span>
@@ -330,14 +425,14 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[427ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[505ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/3 (CNEFE data ready) <span style="color: #B2B2B2;">[12.1s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 3/3: Counting address species per hexagon...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/3 (Addresses counted) <span style="color: #B2B2B2;">[2.2s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/3 (Addresses counted) <span style="color: #B2B2B2;">[2.6s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The grid of Lauro de Freitas, with the cells along its border completed by</span></span></span>
@@ -351,7 +446,7 @@ the polygons belong to, which is faster.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   complete the cells along the border:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Camaçari (2905701), Salvador (2927408), Simões Filho (2930709)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Use `scope = "muni"` to read only the municipalities in `code_muni`.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/3 (H3 grid built) <span style="color: #B2B2B2;">[2.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/3 (H3 grid built) <span style="color: #B2B2B2;">[1.4s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Municipality 1 of 4: <span style="color: #0000BB;">2919207</span></span>
@@ -359,7 +454,7 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[437ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[514ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
 </span>
@@ -368,7 +463,7 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2905701_CAMACARI.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[919ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[1.1s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
 </span>
@@ -377,7 +472,7 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[6.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[7.6s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
 </span>
@@ -386,14 +481,14 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2930709_SIMOES_FILHO.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[242ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[285ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
 </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/3 (CNEFE data ready) <span style="color: #B2B2B2;">[15.5s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/3 (CNEFE data ready) <span style="color: #B2B2B2;">[14.5s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 3/3: Counting address species per hexagon...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/3 (Addresses counted) <span style="color: #B2B2B2;">[3.1s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/3 (Addresses counted) <span style="color: #B2B2B2;">[3.7s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Count addresses per user-provided polygon (neighborhoods of Lauro de Freitas-BA)</span></span></span>
@@ -405,7 +500,7 @@ the polygons belong to, which is faster.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Using year/date 2022</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> duckdb keeps downloaded extensions and secrets in a temporary directory:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> /tmp/RtmpKfEDTm/duckdb</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> /tmp/Rtmpmjxz0w/duckdb</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> This is removed when the R session ends.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Extensions are re-downloaded each session.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Secrets are lost.</span>
@@ -421,11 +516,11 @@ the polygons belong to, which is faster.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/2: Ensuring data and preparing polygon...</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[452ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[551ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/2: Ensuring data and preparing polygon...
 </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/2 (Data and polygon ready) <span style="color: #B2B2B2;">[2.5s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/2 (Data and polygon ready) <span style="color: #B2B2B2;">[1.9s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/2: Counting addresses per polygon...</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Polygon coverage: <span style="color: #0000BB;">"99.7%"</span> of the CNEFE points of the municipalities in</span>
@@ -438,7 +533,7 @@ the polygons belong to, which is faster.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> <span style="color: #0000BB;">285</span> points from the municipalities in `code_muni` fell outside the polygons</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   and were not counted. Possible causes are polygons that don't cover the whole</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   municipality, a coastline the polygons don't follow, or geocoding errors.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/2 (Addresses counted) <span style="color: #B2B2B2;">[947ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/2 (Addresses counted) <span style="color: #B2B2B2;">[1.2s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># With scope = "geom", the municipalities the polygons intersect are read</span></span></span>
@@ -456,7 +551,7 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2905701_CAMACARI.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[921ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[1.1s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/2: Ensuring data and preparing polygon...
 </span>
@@ -465,7 +560,7 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[456ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[512ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/2: Ensuring data and preparing polygon...
 </span>
@@ -474,7 +569,7 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[6.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[7.6s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/2: Ensuring data and preparing polygon...
 </span>
@@ -483,18 +578,42 @@ the polygons belong to, which is faster.</p>
 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2930709_SIMOES_FILHO.zip</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[243ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[278ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/2: Ensuring data and preparing polygon...
 </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/2 (Data and polygon ready) <span style="color: #B2B2B2;">[15.1s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/2 (Data and polygon ready) <span style="color: #B2B2B2;">[14.5s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/2: Counting addresses per polygon...</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Overlapping polygons: <span style="color: #0000BB;">94</span> of the <span style="color: #0000BB;">111188</span> CNEFE points inside the polygons</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (0.085%) fall in more than one polygon, so each is counted in every polygon</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> that contains it, and the counts summed over the polygons exceed the number of</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> addresses.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/2 (Addresses counted) <span style="color: #B2B2B2;">[4s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/2 (Addresses counted) <span style="color: #B2B2B2;">[4.9s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Dwelling types and addresses without a number or on an unnamed street</span></span></span>
+<span class="r-in"><span><span class="va">hex_extra</span> <span class="op">&lt;-</span> <span class="fu">cnefe_counts</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  code_muni <span class="op">=</span> <span class="fl">2929057</span>,</span></span>
+<span class="r-in"><span>  extra_counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dwelling_type"</span>, <span class="st">"unnumbered"</span>, <span class="st">"unnamed_street"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  cache <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 municipality: <span style="font-weight: bold;">less than 1 MB</span> to download and about <span style="font-weight: bold;">9,354</span> addresses to</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   process.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 1/3: Building full H3 grid over the municipal boundaries...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 1/3 (H3 grid built) <span style="color: #B2B2B2;">[3.9s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Converting the archive to <span style="color: #0000BB;">.csv.gz</span> (done once) <span style="color: #B2B2B2;">[45ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 2/3: Ensuring the CNEFE data file...
+</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 2/3 (CNEFE data ready) <span style="color: #B2B2B2;">[1.1s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Step 3/3: Counting address species per hexagon...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Step 3/3 (Addresses counted) <span style="color: #B2B2B2;">[384ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
