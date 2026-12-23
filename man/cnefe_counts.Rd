@@ -15,7 +15,8 @@ cnefe_counts(
   verbose = TRUE,
   cache = TRUE,
   cache_dir = NULL,
-  backend = c("duckdb", "r")
+  backend = c("duckdb", "r"),
+  extra_counts = NULL
 )
 }
 \arguments{
@@ -100,13 +101,22 @@ backend and cap it with the \code{cnefetools.duckdb_config} option instead. See
 \code{?cnefetools} for that option, and the benchmark article at
 \url{https://pedreirajr.github.io/cnefetools/articles/bench_duckdb.html} for
 the measurements.}
+
+\item{extra_counts}{Character vector or \code{NULL} (default). Additional counts to
+return next to \code{addr_type1} to \code{addr_type8}. One or more of
+\code{"dwelling_type"}, \code{"unnumbered"}, \code{"unnamed_street"},
+\code{"unnumbered_unnamed_street"}, \code{"unnumbered_no_complement"},
+\code{"multi_estab"}, \code{"construction_use"}, \code{"construction_units"} and
+\code{"geocode_level"}. The section "Extra counts" lists the columns of each one.}
 }
 \value{
 An \code{\link[sf:sf]{sf::sf}} object containing:
 \itemize{
 \item \code{id_hex} (when \code{polygon} is \code{NULL}): H3 cell identifier
 \item Original columns from \code{polygon} (when \code{polygon} is supplied)
-\item \code{addr_type1} ... \code{addr_type8}: counts per address type
+\item \code{addr_type1} ... \code{addr_type8}: number of CNEFE records per address type (see
+"What one record means")
+\item The columns of \code{extra_counts}, in the order requested (see "Extra counts")
 \item \code{geometry}: polygon geometry
 }
 
@@ -134,6 +144,108 @@ The counts in the columns \code{addr_type1} to \code{addr_type8} correspond to:
 
 All eight types are reported. In particular, \code{addr_type7} is retained here,
 whereas \code{\link[=compute_lumi]{compute_lumi()}} excludes it when computing land-use mix indices.
+\subsection{What one record means}{
+
+Each CNEFE record is one address type at one address, and the address
+includes the complement (such as apartment, store or room). Private
+households are listed one per unit, so a building with 40 apartments adds 40
+to \code{addr_type1}.
+
+Establishments aren't always listed one by one. Some shopping malls and
+office buildings have a record for each store or office, while others have a
+single record for all of them. The columns \code{addr_type3}, \code{addr_type4},
+\code{addr_type5}, \code{addr_type6} and \code{addr_type8} are therefore numbers of records,
+and can be lower than the number of establishments. The same happens with
+buildings under construction (\code{addr_type7}), where a single record can stand
+for several units.
+
+CNEFE flags the records that stand for more than one establishment or unit.
+Use \code{extra_counts = "multi_estab"} or \code{"construction_units"} to count them.
+}
+
+\subsection{Extra counts}{
+
+Each value of \code{extra_counts} adds the columns below. Every column is a number
+of CNEFE records.
+
+\code{"dwelling_type"} splits the private households (\code{addr_type1}):
+\itemize{
+\item \code{dw_house}: house
+\item \code{dw_house_condo}: house in a closed street (\emph{vila}) or in a condominium.
+Apartments in condominiums are in \code{dw_apart}
+\item \code{dw_apart}: apartment
+\item \code{dw_other}: other
+}
+
+Four values describe problems in the address itself. Each one adds eight
+columns, and the final digit is the address type, as in \code{addr_type1} to
+\code{addr_type8}:
+\itemize{
+\item \code{"unnumbered"} (\code{no_num1} to \code{no_num8}): addresses without a number
+\item \code{"unnamed_street"} (\code{no_name1} to \code{no_name8}): addresses on a street without
+a name, which IBGE records as "Sem Denominação"
+\item \code{"unnumbered_unnamed_street"} (\code{no_numnam1} to \code{no_numnam8}): addresses with
+neither a number nor a street name
+\item \code{"unnumbered_no_complement"} (\code{no_numcpl1} to \code{no_numcpl8}): addresses
+without a number and without a complement, which is any extra detail such as
+block, lot, building or apartment
+}
+
+\code{"multi_estab"} splits the establishments (\code{addr_type3}, \code{addr_type4},
+\code{addr_type5}, \code{addr_type6} and \code{addr_type8} together) by how many share the
+address. CNEFE only gives ranges, so the number of establishments can't be
+computed from them:
+\itemize{
+\item \code{est_single}: a single establishment
+\item \code{est_2to10}: 2 to 10
+\item \code{est_over10}: more than 10
+\item \code{est_unk}: more than one, but the number is unknown
+\item \code{est_miss}: not informed
+}
+
+\code{"construction_use"} splits the buildings under construction or renovation
+(\code{addr_type7}) by intended use:
+\itemize{
+\item \code{constr_resid}: residential
+\item \code{constr_nonres}: non-residential
+\item \code{constr_mixed}: mixed
+\item \code{constr_undet}: undetermined
+\item \code{constr_use_miss}: not informed
+}
+
+\code{"construction_units"} splits the same buildings by the number of units:
+\itemize{
+\item \code{constr_units_single}: a single unit
+\item \code{constr_units_2to10}: 2 to 10
+\item \code{constr_units_over10}: more than 10
+\item \code{constr_units_unk}: more than one, but the number is unknown
+\item \code{constr_units_miss}: not informed
+}
+
+\code{"geocode_level"} (\code{geo_level1} to \code{geo_level6}) splits all the records by the
+precision of their coordinates. Levels 1 to 3 refer to the address itself.
+Levels 4 to 6 place several addresses on the same point, which stands for the
+block face, the locality or the census tract. See \code{\link[=cnefe_dictionary]{cnefe_dictionary()}} for
+the definition of each level.
+}
+
+\subsection{Reading the counts of address problems}{
+
+IBGE reports addresses without a number and addresses on unnamed streets as
+signs that the municipality hasn't formalized the address. The columns only
+count what CNEFE records, and they don't measure informality directly.
+
+The share of unnumbered addresses also depends on how each city assigns
+addresses. It's 97\% in Brasília and 68\% in Goiânia, where addresses are based
+on blocks and lots, so compare cities with care. In places like these,
+\code{"unnumbered_no_complement"} is more useful, because it shows where the
+published text isn't enough to find the address.
+
+The four groups overlap and shouldn't be added up. For each address type, the
+number of addresses missing a number, a street name or both is
+\code{no_num + no_name - no_numnam}.
+}
+
 \subsection{Several municipalities}{
 
 Pass a vector of codes to cover a region that spans more than one
@@ -234,6 +346,13 @@ nei_counts <- cnefe_counts(
 
 # With scope = "geom", the municipalities the polygons intersect are read
 nei_counts_auto <- cnefe_counts(polygon = nei_ldf, scope = "geom", cache = FALSE)
+
+# Dwelling types and addresses without a number or on an unnamed street
+hex_extra <- cnefe_counts(
+  code_muni = 2929057,
+  extra_counts = c("dwelling_type", "unnumbered", "unnamed_street"),
+  cache = FALSE
+)
 }
 
 }

@@ -148,6 +148,17 @@ published in Pedreira Junior et al. (2026), where the measures are defined
 and empirically validated on that two-category basis.
 }
 
+\subsection{Dwellings and establishments are counted differently}{
+
+CNEFE lists private households one per unit, but a single record can stand
+for several establishments at the same address (see "What one record means"
+in \code{\link[=cnefe_counts]{cnefe_counts()}}). An apartment building can add hundreds of residential
+records, while a shopping mall next to it may add only one non-residential
+record. The residential share \code{p_res} and the citywide share P are shares of
+records, so keep in mind that they tend to overstate the residential side
+where many establishments share a record.
+}
+
 \subsection{Exclusion of buildings under construction}{
 
 \code{compute_lumi()} drops records with \code{COD_ESPECIE == 7} (building under
