@@ -1,5 +1,18 @@
 # cnefetools (development version)
 
+## New features
+
+* `cnefe_counts()` gains `extra_counts`, which adds counts by dwelling type,
+  address problems (no number, no street name, no complement), number of
+  establishments at the address, use and size of buildings under construction,
+  and geocoding level. The default output doesn't change (#134).
+
+## Documentation
+
+* The docs of `cnefe_counts()` and `compute_lumi()` now explain that CNEFE lists
+  dwellings one per unit, while a single record can stand for several
+  establishments (#133).
+
 # cnefetools 0.4.0
 
 ## Breaking changes

@@ -613,12 +613,16 @@
 #' of an aggregation over it does not depend on how many files there are.
 #'
 #' The columns are `code_muni`, `lon`, `lat` and `COD_ESPECIE`, plus
-#' `COD_UNICO_ENDERECO` and `COD_SETOR` when `ids = TRUE`.
+#' `COD_UNICO_ENDERECO` and `COD_SETOR` when `ids = TRUE`, and one logical
+#' column per condition in `extra`.
 #'
 #' @param con A live DuckDB connection, used to load `zipfs` for a legacy ZIP.
 #' @param zip_infos List of `.cnefe_ensure_zip()` results.
 #' @param code_munis Integer vector of codes, the same length and order.
 #' @param ids Whether to carry the address id and the census tract code.
+#' @param extra Conditions from `.resolve_extra_counts()`, or `NULL`. The fields
+#'   they read are declared as text, so that a value the type sniffer did not
+#'   see in its sample (a street name after many numbers) can't stop the read.
 #' @param verbose Forwarded to the extension loader.
 #'
 #' @return A single SQL string, to be used as a subquery.
@@ -630,8 +634,24 @@
   zip_infos,
   code_munis,
   ids = FALSE,
+  extra = NULL,
   verbose = TRUE
 ) {
+  extra_cols <- ""
+  extra_types <- ""
+  if (!is.null(extra)) {
+    extra_cols <- paste0(
+      ",\n      ",
+      vapply(extra, function(x) x$sql, character(1)),
+      " AS ", names(extra),
+      collapse = ""
+    )
+    extra_types <- sprintf(
+      ", types={%s}",
+      paste0("'", .extra_counts_fields(extra), "': 'VARCHAR'", collapse = ", ")
+    )
+  }
+
   parts <- character(length(zip_infos))
   zipfs_ready <- FALSE
 
@@ -665,13 +685,15 @@
 ",
         "      CAST(LATITUDE AS DOUBLE) AS lat,
 ",
-        "      try_cast(COD_ESPECIE AS INTEGER) AS COD_ESPECIE
+        "      try_cast(COD_ESPECIE AS INTEGER) AS COD_ESPECIE%s
 ",
-        "    FROM read_csv_auto('%s', delim=';', header=true, strict_mode=false)"
+        "    FROM read_csv_auto('%s', delim=';', header=true, strict_mode=false%s)"
       ),
       as.integer(code_munis[[i]]),
       id_cols,
-      uri_sql
+      extra_cols,
+      uri_sql,
+      extra_types
     )
   }
 
@@ -701,7 +723,10 @@
   }
 
   counts <- dplyr::bind_rows(lapply(results, function(x) x$counts))
-  value_cols <- intersect(c("n", "n_res", "n_tot"), names(counts))
+  value_cols <- intersect(
+    c("n", "n_res", "n_tot", names(.extra_counts_spec())),
+    names(counts)
+  )
   key_cols <- setdiff(names(counts), value_cols)
 
   counts <- counts |>

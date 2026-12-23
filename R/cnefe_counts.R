@@ -77,11 +77,19 @@
 #'   `?cnefetools` for that option, and the benchmark article at
 #'   <https://pedreirajr.github.io/cnefetools/articles/bench_duckdb.html> for
 #'   the measurements.
+#' @param extra_counts Character vector or `NULL` (default). Additional counts to
+#'   return next to `addr_type1` to `addr_type8`. One or more of
+#'   `"dwelling_type"`, `"unnumbered"`, `"unnamed_street"`,
+#'   `"unnumbered_unnamed_street"`, `"unnumbered_no_complement"`,
+#'   `"multi_estab"`, `"construction_use"`, `"construction_units"` and
+#'   `"geocode_level"`. The section "Extra counts" lists the columns of each one.
 #'
 #' @return An [`sf::sf`] object containing:
 #' - `id_hex` (when `polygon` is `NULL`): H3 cell identifier
 #' - Original columns from `polygon` (when `polygon` is supplied)
-#' - `addr_type1` ... `addr_type8`: counts per address type
+#' - `addr_type1` ... `addr_type8`: number of CNEFE records per address type (see
+#'   "What one record means")
+#' - The columns of `extra_counts`, in the order requested (see "Extra counts")
 #' - `geometry`: polygon geometry
 #'
 #' When `polygon` is supplied, the output CRS matches the original `polygon` CRS
@@ -101,6 +109,94 @@
 #' All eight types are reported. In particular, `addr_type7` is retained here,
 #' whereas [compute_lumi()] excludes it when computing land-use mix indices.
 #'
+#' ## What one record means
+#'
+#' Each CNEFE record is one address type at one address, and the address
+#' includes the complement (such as apartment, store or room). Private
+#' households are listed one per unit, so a building with 40 apartments adds 40
+#' to `addr_type1`.
+#'
+#' Establishments aren't always listed one by one. Some shopping malls and
+#' office buildings have a record for each store or office, while others have a
+#' single record for all of them. The columns `addr_type3`, `addr_type4`,
+#' `addr_type5`, `addr_type6` and `addr_type8` are therefore numbers of records,
+#' and can be lower than the number of establishments. The same happens with
+#' buildings under construction (`addr_type7`), where a single record can stand
+#' for several units.
+#'
+#' CNEFE flags the records that stand for more than one establishment or unit.
+#' Use `extra_counts = "multi_estab"` or `"construction_units"` to count them.
+#'
+#' ## Extra counts
+#'
+#' Each value of `extra_counts` adds the columns below. Every column is a number
+#' of CNEFE records.
+#'
+#' `"dwelling_type"` splits the private households (`addr_type1`):
+#' - `dw_house`: house
+#' - `dw_house_condo`: house in a closed street (*vila*) or in a condominium.
+#'   Apartments in condominiums are in `dw_apart`
+#' - `dw_apart`: apartment
+#' - `dw_other`: other
+#'
+#' Four values describe problems in the address itself. Each one adds eight
+#' columns, and the final digit is the address type, as in `addr_type1` to
+#' `addr_type8`:
+#' - `"unnumbered"` (`no_num1` to `no_num8`): addresses without a number
+#' - `"unnamed_street"` (`no_name1` to `no_name8`): addresses on a street without
+#'   a name, which IBGE records as "Sem Denominação"
+#' - `"unnumbered_unnamed_street"` (`no_numnam1` to `no_numnam8`): addresses with
+#'   neither a number nor a street name
+#' - `"unnumbered_no_complement"` (`no_numcpl1` to `no_numcpl8`): addresses
+#'   without a number and without a complement, which is any extra detail such as
+#'   block, lot, building or apartment
+#'
+#' `"multi_estab"` splits the establishments (`addr_type3`, `addr_type4`,
+#' `addr_type5`, `addr_type6` and `addr_type8` together) by how many share the
+#' address. CNEFE only gives ranges, so the number of establishments can't be
+#' computed from them:
+#' - `est_single`: a single establishment
+#' - `est_2to10`: 2 to 10
+#' - `est_over10`: more than 10
+#' - `est_unk`: more than one, but the number is unknown
+#' - `est_miss`: not informed
+#'
+#' `"construction_use"` splits the buildings under construction or renovation
+#' (`addr_type7`) by intended use:
+#' - `constr_resid`: residential
+#' - `constr_nonres`: non-residential
+#' - `constr_mixed`: mixed
+#' - `constr_undet`: undetermined
+#' - `constr_use_miss`: not informed
+#'
+#' `"construction_units"` splits the same buildings by the number of units:
+#' - `constr_units_single`: a single unit
+#' - `constr_units_2to10`: 2 to 10
+#' - `constr_units_over10`: more than 10
+#' - `constr_units_unk`: more than one, but the number is unknown
+#' - `constr_units_miss`: not informed
+#'
+#' `"geocode_level"` (`geo_level1` to `geo_level6`) splits all the records by the
+#' precision of their coordinates. Levels 1 to 3 refer to the address itself.
+#' Levels 4 to 6 place several addresses on the same point, which stands for the
+#' block face, the locality or the census tract. See [cnefe_dictionary()] for
+#' the definition of each level.
+#'
+#' ## Reading the counts of address problems
+#'
+#' IBGE reports addresses without a number and addresses on unnamed streets as
+#' signs that the municipality hasn't formalized the address. The columns only
+#' count what CNEFE records, and they don't measure informality directly.
+#'
+#' The share of unnumbered addresses also depends on how each city assigns
+#' addresses. It's 97% in Brasília and 68% in Goiânia, where addresses are based
+#' on blocks and lots, so compare cities with care. In places like these,
+#' `"unnumbered_no_complement"` is more useful, because it shows where the
+#' published text isn't enough to find the address.
+#'
+#' The four groups overlap and shouldn't be added up. For each address type, the
+#' number of addresses missing a number, a street name or both is
+#' `no_num + no_name - no_numnam`.
 #' ## Several municipalities
 #'
 #' Pass a vector of codes to cover a region that spans more than one
@@ -198,6 +294,13 @@
 #'
 #' # With scope = "geom", the municipalities the polygons intersect are read
 #' nei_counts_auto <- cnefe_counts(polygon = nei_ldf, scope = "geom", cache = FALSE)
+#'
+#' # Dwelling types and addresses without a number or on an unnamed street
+#' hex_extra <- cnefe_counts(
+#'   code_muni = 2929057,
+#'   extra_counts = c("dwelling_type", "unnumbered", "unnamed_street"),
+#'   cache = FALSE
+#' )
 #' }
 #'
 #' @export
@@ -212,7 +315,8 @@ cnefe_counts <- function(
   verbose = TRUE,
   cache = TRUE,
   cache_dir = NULL,
-  backend = c("duckdb", "r")
+  backend = c("duckdb", "r"),
+  extra_counts = NULL
 ) {
   polygon_type <- .resolve_polygon_mode(polygon, polygon_type, fn = "cnefe_counts")
   backend <- match.arg(backend)
@@ -226,6 +330,7 @@ cnefe_counts <- function(
     # Repeated features would count the same addresses again (#120)
     polygon <- .drop_repeated_polygons(polygon)
   }
+  extra <- .resolve_extra_counts(extra_counts, polygon)
 
   # scope = "geom" on polygons: read the municipalities they intersect (#120)
   detected <- NULL
@@ -264,7 +369,8 @@ cnefe_counts <- function(
       cnefe_index = cnefe_index,
       verbose = verbose,
       cache = cache,
-      cache_dir = cache_dir
+      cache_dir = cache_dir,
+      extra = extra
     )
   } else {
     out <- .cnefe_counts_user_poly(
@@ -277,7 +383,8 @@ cnefe_counts <- function(
       verbose = verbose,
       cache = cache,
       cache_dir = cache_dir,
-      detected = detected
+      detected = detected,
+      extra = extra
     )
   }
 
@@ -297,7 +404,8 @@ cnefe_counts <- function(
   cnefe_index,
   verbose,
   cache = TRUE,
-  cache_dir = NULL
+  cache_dir = NULL,
+  extra = NULL
 ) {
   # ---------------------------------------------------------------------------
   # Step 1/3: Build the H3 grid over the municipal boundaries. It comes first
@@ -371,6 +479,7 @@ cnefe_counts <- function(
       con,
       zip_infos,
       read_munis,
+      extra = extra,
       verbose = verbose
     )
 
@@ -386,7 +495,7 @@ cnefe_counts <- function(
           lower(hex(CAST(h3_latlng_to_cell(lat, lon, %d) AS UBIGINT))) AS id_hex,
           COD_ESPECIE,
           code_muni IN (%s) AS own,
-          COUNT(*)::BIGINT AS n
+          COUNT(*)::BIGINT AS n%s
         FROM src
         WHERE
           lon IS NOT NULL AND lat IS NOT NULL
@@ -395,7 +504,8 @@ cnefe_counts <- function(
       ",
       src_sql,
       as.integer(h3_resolution),
-      paste(as.integer(code_muni), collapse = ", ")
+      paste(as.integer(code_muni), collapse = ", "),
+      .extra_counts_sum_sql(extra)
     )
 
     counts_long <- .duckdb_quiet(DBI::dbGetQuery(con, sql)) |>
@@ -414,7 +524,7 @@ cnefe_counts <- function(
     counts_long <- lapply(
       seq_along(zip_infos),
       function(i) {
-        .cnefe_counts_h3_r(zip_infos[[i]]$zip_path, h3_resolution) |>
+        .cnefe_counts_h3_r(zip_infos[[i]]$zip_path, h3_resolution, extra) |>
           dplyr::mutate(own = read_munis[[i]] %in% code_muni)
       }
     ) |>
@@ -434,7 +544,11 @@ cnefe_counts <- function(
 
   counts_long <- counts_long |>
     dplyr::group_by(.data$id_hex, .data$COD_ESPECIE) |>
-    dplyr::summarise(n = as.integer(sum(.data$n)), .groups = "drop")
+    dplyr::summarise(
+      n = as.integer(sum(.data$n)),
+      dplyr::across(dplyr::any_of(names(extra)), ~ sum(.x, na.rm = TRUE)),
+      .groups = "drop"
+    )
 
   # Wide with addr_type1..addr_type8 and robust typing
   if (nrow(counts_long) == 0L) {
@@ -482,6 +596,8 @@ cnefe_counts <- function(
       )
     )
 
+  out <- .add_extra_counts(out, counts_long, "id_hex", extra)
+
   if (verbose) {
     cli::cli_progress_done("Step 3/3: Counting address species per hexagon...")
   }
@@ -493,30 +609,8 @@ cnefe_counts <- function(
 # -----------------------------------------------------------------------------
 # Internal: R backend, counts per H3 cell for one municipality file
 # -----------------------------------------------------------------------------
-.cnefe_counts_h3_r <- function(zip_path, h3_resolution) {
-  tab <- read_cnefe(
-    file = zip_path,
-    output = "arrow",
-    verbose = FALSE
-  )
-
-  # Verbs are pushed down to the Arrow table and collected last (#80 R1.10).
-  # as.data.frame() first would materialize all 34 columns as an R data frame
-  # before three of them are kept. Measured on Fortaleza, 1.19M rows: peak
-  # memory falls from 108.4 MB to 68.3 MB.
-  df <- tab |>
-    dplyr::transmute(
-      LONGITUDE = as.numeric(.data$LONGITUDE),
-      LATITUDE = as.numeric(.data$LATITUDE),
-      COD_ESPECIE = as.integer(.data$COD_ESPECIE)
-    ) |>
-    dplyr::filter(
-      !is.na(.data$LONGITUDE),
-      !is.na(.data$LATITUDE),
-      !is.na(.data$COD_ESPECIE),
-      .data$COD_ESPECIE %in% 1L:8L
-    ) |>
-    dplyr::collect()
+.cnefe_counts_h3_r <- function(zip_path, h3_resolution, extra = NULL) {
+  df <- .cnefe_counts_points_r(zip_path, extra)
 
   if (nrow(df) == 0L) {
     return(dplyr::tibble(
@@ -536,11 +630,7 @@ cnefe_counts <- function(
   df |>
     dplyr::mutate(id_hex = as.character(id_hex)) |>
     dplyr::filter(!is.na(.data$id_hex)) |>
-    dplyr::count(.data$id_hex, .data$COD_ESPECIE, name = "n") |>
-    dplyr::mutate(
-      COD_ESPECIE = as.integer(.data$COD_ESPECIE),
-      n = as.integer(.data$n)
-    )
+    .count_by_unit_r("id_hex", extra)
 }
 
 
@@ -557,7 +647,8 @@ cnefe_counts <- function(
   verbose,
   cache = TRUE,
   cache_dir = NULL,
-  detected = NULL
+  detected = NULL,
+  extra = NULL
 ) {
   # ---------------------------------------------------------------------------
   # Step 1/2: Ensure the cached data file exists and prepare polygon
@@ -622,7 +713,8 @@ cnefe_counts <- function(
       zip_infos = zip_infos,
       code_munis = code_muni,
       polygon = polygon_4326,
-      verbose = verbose
+      verbose = verbose,
+      extra = extra
     )
   } else {
     # Backend "r": read via Arrow, spatial join via sf, one municipality at a
@@ -634,7 +726,8 @@ cnefe_counts <- function(
         .cnefe_counts_user_poly_r(
           zip_path = info$zip_path,
           polygon = polygon_4326,
-          verbose = verbose
+          verbose = verbose,
+          extra = extra
         )
       }
     ))
@@ -707,6 +800,7 @@ cnefe_counts <- function(
         ~ dplyr::coalesce(as.integer(.x), 0L)
       )
     ) |>
+    .add_extra_counts(counts_long, ".poly_row_id", extra) |>
     dplyr::select(-".poly_row_id")
 
   # Final safety: force integer and non-negative
@@ -736,7 +830,8 @@ cnefe_counts <- function(
   zip_infos,
   code_munis,
   polygon,
-  verbose
+  verbose,
+  extra = NULL
 ) {
   con <- .duckdb_connect(
       extensions = "spatial",
@@ -752,8 +847,11 @@ cnefe_counts <- function(
     con,
     zip_infos,
     code_munis,
+    extra = extra,
     verbose = verbose
   )
+  # The conditions of the extra counts travel with each point
+  flag_cols <- paste0(sprintf(", %s", names(extra)), collapse = "")
 
   # Create CNEFE points table in DuckDB with point geometry
   DBI::dbExecute(con, sprintf(
@@ -764,7 +862,7 @@ cnefe_counts <- function(
       lon,
       lat,
       COD_ESPECIE,
-      ST_Point(lon, lat) AS geom
+      ST_Point(lon, lat) AS geom%s
     FROM (
       %s
     )
@@ -772,6 +870,7 @@ cnefe_counts <- function(
       lon IS NOT NULL AND lat IS NOT NULL
       AND COD_ESPECIE BETWEEN 1 AND 8;
     ",
+    flag_cols,
     src_sql
   ))
 
@@ -820,18 +919,19 @@ cnefe_counts <- function(
   )
 
   # Spatial join in DuckDB via ST_Within (LEFT JOIN to track coverage)
-  DBI::dbExecute(con,
+  DBI::dbExecute(con, sprintf(
     "
     CREATE TABLE joined AS
     SELECT
       p.pt_id,
       p.COD_ESPECIE,
-      u.\".poly_row_id\" AS poly_row_id
+      u.\".poly_row_id\" AS poly_row_id%s
     FROM cnefe_pts p
     LEFT JOIN user_polygons u
       ON ST_Within(p.geom, u.geom);
-    "
-  )
+    ",
+    flag_cols
+  ))
 
   # Coverage stats (computed inside DuckDB)
   coverage <- DBI::dbGetQuery(con,
@@ -852,17 +952,18 @@ cnefe_counts <- function(
   points_outside <- total_points - unique_pts_matched
 
   # Aggregate counts per polygon and species (inside DuckDB)
-  counts_long <- DBI::dbGetQuery(con,
+  counts_long <- DBI::dbGetQuery(con, sprintf(
     "
     SELECT
       poly_row_id AS \".poly_row_id\",
       COD_ESPECIE,
-      COUNT(*)::INTEGER AS n
+      COUNT(*)::INTEGER AS n%s
     FROM joined
     WHERE poly_row_id IS NOT NULL
     GROUP BY poly_row_id, COD_ESPECIE;
-    "
-  ) |>
+    ",
+    .extra_counts_sum_sql(extra)
+  )) |>
     dplyr::as_tibble() |>
     dplyr::mutate(
       COD_ESPECIE = as.integer(.data$COD_ESPECIE),
@@ -885,32 +986,10 @@ cnefe_counts <- function(
 .cnefe_counts_user_poly_r <- function(
   zip_path,
   polygon,
-  verbose
+  verbose,
+  extra = NULL
 ) {
-  # Read CNEFE data via Arrow
-  tab <- read_cnefe(
-      file = zip_path,
-      output = "arrow",
-      verbose = FALSE
-    )
-
-  # Verbs are pushed down to the Arrow table and collected last (#80 R1.10).
-  # as.data.frame() first would materialize all 34 columns as an R data frame
-  # before three of them are kept. Measured on Fortaleza, 1.19M rows: peak
-  # memory falls from 108.4 MB to 68.3 MB.
-  df <- tab |>
-    dplyr::transmute(
-      LONGITUDE = as.numeric(.data$LONGITUDE),
-      LATITUDE = as.numeric(.data$LATITUDE),
-      COD_ESPECIE = as.integer(.data$COD_ESPECIE)
-    ) |>
-    dplyr::filter(
-      !is.na(.data$LONGITUDE),
-      !is.na(.data$LATITUDE),
-      !is.na(.data$COD_ESPECIE),
-      .data$COD_ESPECIE %in% 1L:8L
-    ) |>
-    dplyr::collect()
+  df <- .cnefe_counts_points_r(zip_path, extra)
 
   total_points <- nrow(df)
 
@@ -950,11 +1029,7 @@ cnefe_counts <- function(
   counts_long <- joined |>
     sf::st_drop_geometry() |>
     dplyr::filter(!is.na(.data$.poly_row_id)) |>
-    dplyr::count(.data$.poly_row_id, .data$COD_ESPECIE, name = "n") |>
-    dplyr::mutate(
-      COD_ESPECIE = as.integer(.data$COD_ESPECIE),
-      n = as.integer(.data$n)
-    )
+    .count_by_unit_r(".poly_row_id", extra)
 
   return(list(
     counts = counts_long,
