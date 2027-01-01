@@ -14,14 +14,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/pedreirajr/cnefetools/blob/main/DESCRIPTION)
 
-Pedreira Junior J, Mioto B (2026). *cnefetools: Access and Analysis of
+Pedreira Junior J, Mioto B (2027). *cnefetools: Access and Analysis of
 Brazilian CNEFE Address Data*. R package version 0.4.0.9001,
 <https://github.com/pedreirajr/cnefetools>.
 
     @Manual{,
       title = {cnefetools: Access and Analysis of Brazilian CNEFE Address Data},
       author = {Jorge Ubirajara {Pedreira Junior} and Bruno Mioto},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.4.0.9001},
       url = {https://github.com/pedreirajr/cnefetools},
     }
