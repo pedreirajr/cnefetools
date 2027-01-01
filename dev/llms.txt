@@ -619,9 +619,9 @@ these functions, so they clean the folder you’re actually using.
 If you use **{cnefetools}** in your work, please cite it as:
 
 > Pedreira Junior, J. U. & Stabile, B. H. M. (2026). cnefetools: Access
-> and Analysis of Brazilian CNEFE Address Data. R package version 0.3.0.
-> DOI
-> [10.32614/CRAN.package.cnefetools](https://doi.org/10.32614/CRAN.package.cnefetools).
+> and Analysis of Brazilian CNEFE Address Data in R. **The R Journal**,
+> 18(4), 267-287. DOI
+> [10.32614/RJ-2026-071](https://doi.org/10.32614/RJ-2026-071)
 
 If you use the land use mix index functions in
 [`compute_lumi()`](https://pedreirajr.github.io/cnefetools/dev/reference/compute_lumi.md),

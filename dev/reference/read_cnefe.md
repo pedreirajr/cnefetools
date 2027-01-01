@@ -152,10 +152,10 @@ cnefe <- read_cnefe(code_muni = 2929057, cache = FALSE)
 #> ℹ Processing municipality code 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [48ms]
+#> ✔ Converting the archive to .csv.gz (done once) [31ms]
 #> 
-#> ℹ Reading file1ea128d54fcd.csv.gz with arrow
-#> ✔ Reading file1ea128d54fcd.csv.gz with arrow [24ms]
+#> ℹ Reading file1dcd6714330c.csv.gz with arrow
+#> ✔ Reading file1dcd6714330c.csv.gz with arrow [15ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 
@@ -167,19 +167,19 @@ path <- cnefe_export(2929057, path = tempdir(), cache = FALSE, overwrite = TRUE)
 #> ℹ Processing municipality code 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [47ms]
+#> ✔ Converting the archive to .csv.gz (done once) [31ms]
 #> 
-#> ℹ Reading file1ea139b57385.csv.gz with arrow
-#> ✔ Reading file1ea139b57385.csv.gz with arrow [22ms]
+#> ℹ Reading file1dcd29c91cdb.csv.gz with arrow
+#> ✔ Reading file1dcd29c91cdb.csv.gz with arrow [13ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 #> ℹ Writing cnefe_2022_2929057.parquet
-#> ✔ Writing cnefe_2022_2929057.parquet [21ms]
+#> ✔ Writing cnefe_2022_2929057.parquet [13ms]
 #> 
-#> ✔ Wrote 9354 records to /tmp/Rtmpp2oPgd/cnefe_2022_2929057.parquet (0.3 MB).
+#> ✔ Wrote 9354 records to /tmp/RtmpiDMYdO/cnefe_2022_2929057.parquet (0.3 MB).
 cnefe_local <- read_cnefe(file = path)
 #> ℹ Reading cnefe_2022_2929057.parquet as Parquet
-#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [13ms]
+#> ✔ Reading cnefe_2022_2929057.parquet as Parquet [8ms]
 #> 
 #> ✔ Read 9354 records from cnefe_2022_2929057.parquet
 
@@ -190,14 +190,14 @@ cnefe_sf <- read_cnefe(code_muni = 2929057, output = "sf", cache = FALSE)
 #> ℹ Processing municipality code 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [48ms]
+#> ✔ Converting the archive to .csv.gz (done once) [29ms]
 #> 
-#> ℹ Reading file1ea1ea5faf6.csv.gz with arrow
-#> ✔ Reading file1ea1ea5faf6.csv.gz with arrow [24ms]
+#> ℹ Reading file1dcd20a7b1eb.csv.gz with arrow
+#> ✔ Reading file1dcd20a7b1eb.csv.gz with arrow [14ms]
 #> 
 #> ✔ Read 9354 records from CNEFE
 #> ℹ Converting to sf object
-#> ✔ Converting to sf object [21ms]
+#> ✔ Converting to sf object [13ms]
 #> 
 #> ✔ Created <sf> object with 9354 points (CRS: EPSG:4674)
 
@@ -208,18 +208,18 @@ cnefe_two <- read_cnefe(code_muni = c(2929057, 2919207), cache = FALSE)
 #> ℹ Municipality 1 of 2: 2929057
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2929057_SAO_FELIX_DO_CORIBE.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [46ms]
+#> ✔ Converting the archive to .csv.gz (done once) [29ms]
 #> 
 #> ℹ Municipality 2 of 2: 2919207
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [535ms]
+#> ✔ Converting the archive to .csv.gz (done once) [355ms]
 #> 
-#> ℹ Reading file1ea175ef39ee.csv.gz with arrow
-#> ✔ Reading file1ea175ef39ee.csv.gz with arrow [24ms]
+#> ℹ Reading file1dcd788854ec.csv.gz with arrow
+#> ✔ Reading file1dcd788854ec.csv.gz with arrow [15ms]
 #> 
-#> ℹ Reading file1ea16ed4556e.csv.gz with arrow
-#> ✔ Reading file1ea16ed4556e.csv.gz with arrow [82ms]
+#> ℹ Reading file1dcd1c163399.csv.gz with arrow
+#> ✔ Reading file1dcd1c163399.csv.gz with arrow [49ms]
 #> 
 #> ✔ Read 120739 records from CNEFE
 # }

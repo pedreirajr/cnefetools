@@ -12,16 +12,21 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/pedreirajr/cnefetools/blob/main/DESCRIPTION)
+[`inst/CITATION`](https://github.com/pedreirajr/cnefetools/blob/main/inst/CITATION)
 
-Pedreira Junior J, Mioto B (2027). *cnefetools: Access and Analysis of
-Brazilian CNEFE Address Data*. R package version 0.4.0.9001,
-<https://github.com/pedreirajr/cnefetools>.
+Pedreira Junior J, Stabile B (2026). “cnefetools: Access and Analysis of
+Brazilian CNEFE Address Data in R.” *The R Journal*, **18**(4), 267–287.
+ISSN 2073-4859.
+[doi:10.32614/RJ-2026-071](https://doi.org/10.32614/RJ-2026-071).
 
-    @Manual{,
-      title = {cnefetools: Access and Analysis of Brazilian CNEFE Address Data},
-      author = {Jorge Ubirajara {Pedreira Junior} and Bruno Mioto},
-      year = {2027},
-      note = {R package version 0.4.0.9001},
-      url = {https://github.com/pedreirajr/cnefetools},
+    @Article{RJ-2026-071,
+      title = {cnefetools: Access and Analysis of Brazilian CNEFE Address Data in R},
+      author = {Jorge Ubirajara {Pedreira Junior} and Bruno Henrique Mioto Stabile},
+      journal = {The R Journal},
+      year = {2026},
+      volume = {18},
+      number = {4},
+      pages = {267--287},
+      issn = {2073-4859},
+      doi = {10.32614/RJ-2026-071},
     }
