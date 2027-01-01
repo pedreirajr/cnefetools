@@ -246,28 +246,28 @@ poly_pop <- tracts_to_polygon(
 #> ℹ Input CRS: "EPSG:4674" | Output CRS: "EPSG:4674"
 #> ℹ Step 1/6: aligning CRS...
 
-#> ✔ Step 1/6 (CRS alignment) [23ms]
+#> ✔ Step 1/6 (CRS alignment) [24ms]
 #> 
 #> ℹ Step 2/6: connecting to DuckDB and loading extensions...
-#> ✔ Step 2/6 (DuckDB ready) [236ms]
+#> ✔ Step 2/6 (DuckDB ready) [251ms]
 #> 
 #> ℹ Step 3/6: preparing census tracts in DuckDB...
-#> ✔ Step 3/6 (Tracts ready) [719ms]
+#> ✔ Step 3/6 (Tracts ready) [772ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [405ms]
+#> ✔ Converting the archive to .csv.gz (done once) [407ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
-#> ✔ Step 4/6 (CNEFE points ready) [2.3s]
+#> ✔ Step 4/6 (CNEFE points ready) [2.1s]
 #> 
 #> ℹ Step 5/6: spatial join (points to tracts) and allocation...
-#> ✔ Step 5/6 (Join and allocation) [522ms]
+#> ✔ Step 5/6 (Join and allocation) [537ms]
 #> 
 #> ℹ Step 6/6: aggregating allocated values to polygons...
-#> ✔ Step 6/6 (Polygon aggregation) [19ms]
+#> ✔ Step 6/6 (Polygon aggregation) [20ms]
 #> 
 #> 
 #> ── Dasymetric interpolation diagnostics ──
@@ -305,13 +305,13 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 #> ℹ Input CRS: "EPSG:4674" | Output CRS: "EPSG:4674"
 #> ℹ Step 1/6: aligning CRS...
 
-#> ✔ Step 1/6 (CRS alignment) [24ms]
+#> ✔ Step 1/6 (CRS alignment) [25ms]
 #> 
 #> ℹ Step 2/6: connecting to DuckDB and loading extensions...
-#> ✔ Step 2/6 (DuckDB ready) [226ms]
+#> ✔ Step 2/6 (DuckDB ready) [228ms]
 #> 
 #> ℹ Step 3/6: preparing census tracts in DuckDB...
-#> ✔ Step 3/6 (Tracts ready) [1.4s]
+#> ✔ Step 3/6 (Tracts ready) [1.2s]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 #> ℹ Municipality 1 of 4: 2905701
@@ -319,7 +319,7 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2905701_CAMACARI.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [734ms]
+#> ✔ Converting the archive to .csv.gz (done once) [759ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
@@ -328,7 +328,7 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2919207_LAURO_DE_FREITAS.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [348ms]
+#> ✔ Converting the archive to .csv.gz (done once) [361ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
@@ -337,7 +337,7 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2927408_SALVADOR.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [5.1s]
+#> ✔ Converting the archive to .csv.gz (done once) [5.3s]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
@@ -346,17 +346,17 @@ poly_pop_geom <- tracts_to_polygon(polygon = nei_ldf, scope = "geom", cache = FA
 
 #> Downloading ZIP (timeout = 300s): https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/29_BA/2930709_SIMOES_FILHO.zip
 #> ℹ Converting the archive to .csv.gz (done once)
-#> ✔ Converting the archive to .csv.gz (done once) [184ms]
+#> ✔ Converting the archive to .csv.gz (done once) [191ms]
 #> 
 #> ℹ Step 4/6: preparing CNEFE points in DuckDB...
 
-#> ✔ Step 4/6 (CNEFE points ready) [16.8s]
+#> ✔ Step 4/6 (CNEFE points ready) [16s]
 #> 
 #> ℹ Step 5/6: spatial join (points to tracts) and allocation...
-#> ✔ Step 5/6 (Join and allocation) [12.4s]
+#> ✔ Step 5/6 (Join and allocation) [12.8s]
 #> 
 #> ℹ Step 6/6: aggregating allocated values to polygons...
-#> ✔ Step 6/6 (Polygon aggregation) [19ms]
+#> ✔ Step 6/6 (Polygon aggregation) [20ms]
 #> 
 #> 
 #> ── Dasymetric interpolation diagnostics ──

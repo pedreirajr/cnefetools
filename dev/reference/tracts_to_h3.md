@@ -230,22 +230,22 @@ hex_pop <- tracts_to_h3(
 #>   process.
 #> ℹ Processing code 2929057
 #> ℹ Step 1/6: connecting to DuckDB and loading extensions...
-#> ✔ Step 1/6 (DuckDB ready) [2.9s]
+#> ✔ Step 1/6 (DuckDB ready) [3s]
 #> 
 #> ℹ Step 2/6: preparing census tracts in DuckDB...
-#> ✔ Step 2/6 (Tracts ready) [803ms]
+#> ✔ Step 2/6 (Tracts ready) [768ms]
 #> 
 #> ℹ Step 3/6: preparing CNEFE points in DuckDB...
-#> ✔ Step 3/6 (CNEFE points ready) [1.1s]
+#> ✔ Step 3/6 (CNEFE points ready) [909ms]
 #> 
 #> ℹ Step 4/6: spatial join (points to tracts) and allocation prep...
-#> ✔ Step 4/6 (Join and allocation) [47ms]
+#> ✔ Step 4/6 (Join and allocation) [49ms]
 #> 
 #> ℹ Step 5/6: aggregating allocated values to H3 cells...
-#> ✔ Step 5/6 (Hex aggregation) [9ms]
+#> ✔ Step 5/6 (Hex aggregation) [10ms]
 #> 
 #> ℹ Step 6/6: joining results to the H3 grid...
-#> ✔ Step 6/6 (sf output) [75ms]
+#> ✔ Step 6/6 (sf output) [74ms]
 #> 
 #> 
 #> ── Dasymetric interpolation diagnostics ──
