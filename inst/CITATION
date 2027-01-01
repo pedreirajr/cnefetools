@@ -1,0 +1,17 @@
+bibentry(
+  bibtype = "Article",
+  key = "RJ-2026-071",
+  header = "To cite cnefetools in publications, please use:",
+  title = "cnefetools: Access and Analysis of Brazilian CNEFE Address Data in R",
+  author = c(
+    person(given = "Jorge Ubirajara", family = "Pedreira Junior"),
+    person(given = "Bruno Henrique Mioto", family = "Stabile")
+  ),
+  journal = "The R Journal",
+  year = "2026",
+  volume = "18",
+  number = "4",
+  pages = "267--287",
+  issn = "2073-4859",
+  doi = "10.32614/RJ-2026-071"
+)
